@@ -127,3 +127,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Tags
 #intercom #multi-device #messaging #lan
+
+## License
+
+Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.
