@@ -1,0 +1,5 @@
+send en melding til {target} og si {message}
+send melding til {target} og si {message}
+send en melding til {target} om at {message}
+send melding til {target} om at {message}
+send en intercom-melding til {target} og si {message}

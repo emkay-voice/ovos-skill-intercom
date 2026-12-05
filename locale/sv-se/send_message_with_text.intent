@@ -1,0 +1,5 @@
+skicka ett meddelande till {target} och säg {message}
+skicka meddelande till {target} och säg {message}
+skicka ett meddelande till {target} om att {message}
+skicka meddelande till {target} om att {message}
+skicka ett intercom-meddelande till {target} och säg {message}

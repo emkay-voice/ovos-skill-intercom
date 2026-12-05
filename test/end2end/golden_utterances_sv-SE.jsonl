@@ -1,0 +1,8 @@
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "skicka ett meddelande till köket", "lang": "sv-SE", "intent_label": "send_message", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "skicka meddelande till sovrummet", "lang": "sv-SE", "intent_label": "send_message", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "skicka ett intercom-meddelande till vardagsrummet", "lang": "sv-SE", "intent_label": "send_message", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "skicka ett meddelande till köket och säg maten är klar", "lang": "sv-SE", "intent_label": "send_message_with_text", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "skicka ett meddelande till vardagsrummet om att maten är klar", "lang": "sv-SE", "intent_label": "send_message_with_text", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "ställ in intercom-kod till fyra sju två nio", "lang": "sv-SE", "intent_label": "set_intercom_code", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "ställ in intercom-namn till kök", "lang": "sv-SE", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "kalla den här enheten kontor för intercom", "lang": "sv-SE", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}
