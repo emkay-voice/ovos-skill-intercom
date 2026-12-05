@@ -1,0 +1,24 @@
+{
+  "skill_id": "ovos-skill-intercom.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-intercom",
+  "package_name": "ovos-skill-intercom",
+  "pip_spec": "ovos-skill-intercom",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "name": "Intercom",
+  "description": "Intercom på det lokale nettverket - send en talt melding til en navngitt OVOS-enhet på samme nettverk. Helt offline, ingen internett trengs. Bare tale, kjører aldri kommandoer på mottakerenheten.",
+  "examples": [
+    "sett intercom-navn til stua",
+    "sett intercom-kode til fire sju to ni",
+    "send en melding til soverommet",
+    "send en melding til soverommet og si maten er klar"
+  ],
+  "tags": [
+    "intercom",
+    "multi-device",
+    "messaging",
+    "lan",
+    "home"
+  ],
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
+}

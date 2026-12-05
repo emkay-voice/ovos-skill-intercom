@@ -1,0 +1,8 @@
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "send en melding til kjøkkenet", "lang": "nb-NO", "intent_label": "send_message", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "send melding til soverommet", "lang": "nb-NO", "intent_label": "send_message", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "send en intercom-melding til stua", "lang": "nb-NO", "intent_label": "send_message", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "send en melding til kjøkkenet og si maten er klar", "lang": "nb-NO", "intent_label": "send_message_with_text", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "send en melding til stua om at maten er klar", "lang": "nb-NO", "intent_label": "send_message_with_text", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "sett intercom-kode til fire sju to ni", "lang": "nb-NO", "intent_label": "set_intercom_code", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "sett intercom-navn til kjøkken", "lang": "nb-NO", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}
+{"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "kall denne enheten kontor for intercom", "lang": "nb-NO", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}

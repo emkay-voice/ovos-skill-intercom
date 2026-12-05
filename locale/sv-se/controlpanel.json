@@ -1,0 +1,7 @@
+{
+ "settings.section.Intercom": "Porttelefon",
+ "settings.intercom_name": "Den här enhetens namn",
+ "settings.intercom_name.hint": "Det som de andra enheterna kallar den, t.ex. kök.",
+ "settings.intercom_code": "Hushållets kod",
+ "settings.intercom_code.hint": "Samma siffror på varje enhet som ska prata med de andra."
+}
