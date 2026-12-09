@@ -1,4 +1,4 @@
-# <img src='icon.png' card_color='#C45A28' width='50' height='50' style='vertical-align:bottom'/> Intercom
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png' card_color='#C45A28' width='50' height='50' style='vertical-align:bottom'/> Intercom
 
 LAN intercom for OVOS - "send a message to the bedroom" delivers a
 spoken message to a named peer OVOS device on the same local
@@ -27,7 +27,7 @@ routed through the intent pipeline. "Set an alarm in the bedroom
 from the living room" is explicitly out of scope; that would be
 remote *command execution*, a categorically different (and far more
 dangerous) capability than delivering a spoken message. See
-[DEVELOPMENT.md](DEVELOPMENT.md) for why relaying to the target's
+[DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) for why relaying to the target's
 own OVOS messagebus was investigated and rejected, and why this
 isn't "a smaller HiveMind."
 
@@ -90,7 +90,7 @@ Delivery is a single HTTP request over the LAN to the discovered
 peer, carrying the sender's name, the shared code, and the message.
 The code is never included in the mDNS advertisement itself - it
 only ever travels inside the actual message request. See
-[DEVELOPMENT.md](DEVELOPMENT.md) "Wire protocol" for the exact
+[DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) "Wire protocol" for the exact
 request/response shape.
 
 ## Known limitations
@@ -109,7 +109,7 @@ request/response shape.
   graceful shutdown) can leave a stale mDNS advertisement lingering
   in peers' local caches until it naturally expires.
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for the full reasoning behind
+See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) for the full reasoning behind
 each of these, plus why `ovos-skill-network-scanner` was deliberately
 **not** made a dependency despite similar-looking mDNS code.
 
@@ -120,7 +120,7 @@ pip install ovos-skill-intercom
 
 ## Development
 
-See [DEVELOPMENT.md](DEVELOPMENT.md).
+See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md).
 
 ## Category
 **Utility**
