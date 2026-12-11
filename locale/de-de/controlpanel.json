@@ -1,7 +1,7 @@
 {
  "settings.section.Intercom": "Gegensprechanlage",
  "settings.intercom_name": "Name dieses Geräts",
- "settings.intercom_name.hint": "Wie die anderen Geräte es nennen, z. B. Küche.",
+ "settings.intercom_name.hint": "Im lokalen Netzwerk: wie die anderen Geräte es nennen, z. B. Küche. In einem Haus wird der Name dort verwendet.",
  "settings.intercom_code": "Haushaltscode",
- "settings.intercom_code.hint": "Dieselben Ziffern auf jedem Gerät, das mit den anderen sprechen soll."
+ "settings.intercom_code.hint": "Nur für das lokale Netzwerk ohne Haus: derselbe Code auf jedem Gerät. Leer lassen, um nur über das Haus zu senden."
 }

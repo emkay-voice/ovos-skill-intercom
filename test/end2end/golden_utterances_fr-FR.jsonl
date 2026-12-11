@@ -5,3 +5,5 @@
 {"utterance": "définis le code intercom à quatre sept deux neuf", "lang": "fr-FR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
 {"utterance": "définis le nom intercom à cuisine", "lang": "fr-FR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}
 {"utterance": "appelle cet appareil bureau pour l'intercom", "lang": "fr-FR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}
+{"utterance": "dis-le dans la cuisine", "lang": "fr-FR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "dis-le sur tous les appareils", "lang": "fr-FR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}

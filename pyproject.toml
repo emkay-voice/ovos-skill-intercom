@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-skill-intercom"
-version = "0.2.2"
-description = "LAN intercom - send a spoken message to a named OVOS device on the same local network. Fully offline, no internet needed. Speak-only, never executes commands on the receiving device."
+version = "0.3.0"
+description = "Intercom for OVOS - send a spoken message to a named device, a room or every device in the house, through the house (ovos-PHAL-plugin-peers) or the local network. Fully offline. Speak-only, never executes commands on the receiving device."
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [{name = "emkay-voice"}]
 maintainers = [{name = "Andreas Lorensen"}]
 requires-python = ">=3.10"
-keywords = ["ovos", "openvoiceos", "skill", "voice", "assistant", "intercom", "multi-device", "messaging", "lan", "emkay"]
+keywords = ["ovos", "openvoiceos", "skill", "voice", "assistant", "intercom", "multi-device", "messaging", "lan", "peers", "emkay"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "License :: OSI Approved :: Apache Software License",
@@ -21,11 +21,16 @@ classifiers = [
 ]
 dependencies = [
     "ovos-workshop>=0.0.15,<10.0.0",
-    "zeroconf",
+    # the house and My Emkay: messages go through peers (SPEC.md 2.4)
+    "ovos-PHAL-plugin-peers>=0.2.0",
+    # a normal OVOS connects to the others with aiortc; a browser (Emkay) has its own WebRTC
+    "ovos-PHAL-plugin-peers[webrtc]>=0.2.0; sys_platform != 'emscripten'",
 ]
 
 [project.optional-dependencies]
-test = ["pytest"]
+# the local network without a house: zeroconf + HTTP, used when a household code is set
+lan = ["zeroconf"]
+test = ["pytest", "zeroconf"]
 
 [project.urls]
 Homepage = "https://github.com/emkay-voice/ovos-skill-intercom"

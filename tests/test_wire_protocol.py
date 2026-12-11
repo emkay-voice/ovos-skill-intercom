@@ -3,16 +3,9 @@ bound to an ephemeral local port, exercised via real HTTP requests
 over 127.0.0.1 - not mocked, since the actual value here is verifying
 the real thread handoff (HTTP background thread -> self.bus.emit())
 works, not just that individual functions return the right strings."""
-import importlib.util
-import sys
-from pathlib import Path
 from unittest.mock import MagicMock
 
-_INIT_PATH = Path(__file__).resolve().parents[1] / "__init__.py"
-_spec = importlib.util.spec_from_file_location("intercom_skill_mod2", _INIT_PATH)
-mod = importlib.util.module_from_spec(_spec)
-sys.modules["intercom_skill_mod2"] = mod
-_spec.loader.exec_module(mod)
+import ovos_skill_intercom.lan as mod
 
 
 def _fake_skill(code=None):

@@ -7,3 +7,6 @@
 {"utterance": "setze intercom-code auf vier sieben zwei neun", "lang": "de-DE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
 {"utterance": "setze intercom-namen auf Küche", "lang": "de-DE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}
 {"utterance": "nenne dieses gerät Büro für intercom", "lang": "de-DE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}
+{"utterance": "sag es in der küche", "lang": "de-DE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "sag das im schlafzimmer", "lang": "de-DE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "sag es auf allen geräten", "lang": "de-DE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}

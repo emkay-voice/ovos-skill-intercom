@@ -6,18 +6,19 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Intercom",
-  "description": "LAN-intercom - send en talt besked til en navngiven OVOS-enhed på samme lokale netværk. Fuldt offline, ingen internetforbindelse nødvendig. Kun tale, udfører aldrig kommandoer på modtager-enheden.",
+  "description": "Samtaleanlæg - send en talt besked til en navngiven enhed, et rum eller alle enheder i huset, og få et talt svar tilbage. Gennem huset eller det lokale netværk. Siger kun beskeder og udfører aldrig kommandoer på den modtagende enhed.",
   "examples": [
-    "sæt intercom-navn til stuen",
-    "sæt intercom-kode til fire syv to ni",
     "send en besked til soveværelset",
-    "send en besked til soveværelset og sig maden er klar"
+    "send en besked til soveværelset og sig maden er klar",
+    "sig det i køkkenet",
+    "sig det på alle enheder"
   ],
   "tags": [
     "intercom",
     "multi-device",
     "besked",
-    "lan"
+    "lan",
+    "peers"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
 }

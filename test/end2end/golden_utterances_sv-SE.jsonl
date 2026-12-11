@@ -6,3 +6,5 @@
 {"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "ställ in intercom-kod till fyra sju två nio", "lang": "sv-SE", "intent_label": "set_intercom_code", "machine_generated": true, "needs_manual": true}
 {"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "ställ in intercom-namn till kök", "lang": "sv-SE", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}
 {"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "kalla den här enheten kontor för intercom", "lang": "sv-SE", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}
+{"utterance": "säg det i köket", "lang": "sv-SE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "säg det på alla enheter", "lang": "sv-SE", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}

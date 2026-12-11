@@ -2,17 +2,11 @@
 is pure and directly testable; _PeerCollectingListener is tested with
 a mocked Zeroconf object (a real mDNS round-trip belongs in manual/
 on-device testing, not a unit test)."""
-import importlib.util
 import socket
-import sys
-from pathlib import Path
 from unittest.mock import MagicMock
 
-_INIT_PATH = Path(__file__).resolve().parents[1] / "__init__.py"
-_spec = importlib.util.spec_from_file_location("intercom_skill_mod3", _INIT_PATH)
-mod = importlib.util.module_from_spec(_spec)
-sys.modules["intercom_skill_mod3"] = mod
-_spec.loader.exec_module(mod)
+import ovos_skill_intercom.lan as mod
+from ovos_skill_intercom.common import normalize_name
 
 
 def test_build_service_info_shape():
@@ -30,6 +24,8 @@ def test_build_service_info_carries_no_secret():
     info = mod.build_service_info("living room", "192.168.1.50", 5000)
     assert info.properties in ({}, None) or not any(
         b"code" in k for k in (info.properties or {}))
+    with_peer = mod.build_service_info("living room", "192.168.1.50", 5000, "a-pi")
+    assert with_peer.properties == {b"peer": b"a-pi"}
 
 
 def test_peer_listener_strips_service_type_suffix():
@@ -43,8 +39,22 @@ def test_peer_listener_strips_service_type_suffix():
     full_name = f"living room.{mod.SERVICE_TYPE}"
     listener.add_service(fake_zc, mod.SERVICE_TYPE, full_name)
 
-    assert listener.found[mod.normalize_name("living room")] == {
+    assert listener.found[normalize_name("living room")] == {
         "ip": "192.168.1.50", "port": 5000}
+
+
+def test_peer_listener_reads_the_peers_id():
+    """A device in peers too advertises its peers id, so a sender that
+    reached it through peers never sends the same message over the LAN."""
+    listener = mod._PeerCollectingListener()
+    fake_zc = MagicMock()
+    fake_info = MagicMock()
+    fake_info.parsed_addresses.return_value = ["192.168.1.50"]
+    fake_info.port = 5000
+    fake_info.properties = {b"peer": b"a-pi"}
+    fake_zc.get_service_info.return_value = fake_info
+    listener.add_service(fake_zc, mod.SERVICE_TYPE, f"kitchen.{mod.SERVICE_TYPE}")
+    assert listener.found["kitchen"]["peer"] == "a-pi"
 
 
 def test_peer_listener_ignores_service_with_no_addresses():

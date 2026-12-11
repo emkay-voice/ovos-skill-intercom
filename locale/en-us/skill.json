@@ -6,19 +6,20 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Intercom",
-  "description": "LAN intercom - send a spoken message to a named OVOS device on the same local network. Fully offline, no internet needed. Speak-only, never executes commands on the receiving device.",
+  "description": "Intercom - send a spoken message to a named device, a room or every device in the house, and get a spoken reply back. Through the house, or the local network. Speak-only, never executes commands on the receiving device.",
   "examples": [
-    "set intercom name to living room",
-    "set intercom code to four seven two nine",
     "send a message to the bedroom",
-    "send a message to the bedroom saying dinner is ready"
+    "send a message to the bedroom saying dinner is ready",
+    "say it in the kitchen",
+    "say it on all devices"
   ],
   "tags": [
     "intercom",
     "multi-device",
     "messaging",
     "lan",
-    "home"
+    "home",
+    "peers"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
 }

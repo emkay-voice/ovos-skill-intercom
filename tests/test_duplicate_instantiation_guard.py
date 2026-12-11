@@ -2,48 +2,26 @@
 confirmed platform bug (OpenVoiceOS/ovos-core#887): plugin skills can
 be instantiated twice at startup. Two separate resources need
 guarding, not one: the HTTP listener (_active_server) and the mDNS
-advertisement (_active_advertisement) - see __init__.py's comment
-above _active_advertisement for why guarding only the server was
+advertisement (_active_advertisement) - guarding only the server was
 tried first and found insufficient (the second instance's own mDNS
 registration failed outright because the stale first instance's
-advertisement was still live)."""
-import importlib.util
-import sys
-from pathlib import Path
+advertisement was still live). Both live in lan.py, the LAN way."""
+import socket
 from unittest.mock import MagicMock
 
 import pytest
 
-_INIT_PATH = Path(__file__).resolve().parents[1] / "__init__.py"
-_spec = importlib.util.spec_from_file_location("intercom_skill_mod4", _INIT_PATH)
-mod = importlib.util.module_from_spec(_spec)
-sys.modules["intercom_skill_mod4"] = mod
-_spec.loader.exec_module(mod)
-
-Intercom = mod.Intercom
+import ovos_skill_intercom.lan as mod
 
 
-def _make_bare_skill(monkeypatch):
-    """A minimal Intercom instance suitable for calling initialize()/
-    shutdown() directly - stubs out mDNS advertisement and bus event
-    registration (neither is what THESE tests are testing) but uses a
-    REAL IntercomServer/HTTPServer per call, so the test verifies the
-    actual server lifecycle, not a mocked stand-in for it."""
-    s = Intercom.__new__(Intercom)
-    s.log = MagicMock()
-    s.skill_id = "ovos-skill-intercom.test"
-    s._bus = MagicMock()
-    s._settings = {}
-    monkeypatch.setattr(Intercom, "lang", "en-us", raising=False)
-    s.add_event = MagicMock()
-    s._update_advertisement = MagicMock()
+def _skill(code="1234"):
+    s = MagicMock()
+    s.settings = {"intercom_code": code}
     return s
 
 
 @pytest.fixture(autouse=True)
 def _reset_singleton_state():
-    """Ensures module-level singleton state doesn't leak between
-    tests - each test starts from a clean slate."""
     mod._active_server = None
     mod._active_advertisement = None
     yield
@@ -56,77 +34,42 @@ def _reset_singleton_state():
     mod._active_advertisement = None
 
 
-def test_first_initialize_sets_active_server(monkeypatch):
-    s = _make_bare_skill(monkeypatch)
-    s.initialize()
-    assert mod._active_server is s._server
-    s.shutdown()
+def test_first_start_sets_active_server():
+    lan = mod.Lan(_skill())
+    lan.start()
+    assert mod._active_server is lan.server
+    lan.stop()
 
 
-def test_second_initialize_stops_the_first_and_becomes_active(monkeypatch):
-    """Simulates the real-world race from ovos-core#887: two Intercom
-    instances both get initialize() called. Only the second's server
-    should remain running afterward."""
-    first = _make_bare_skill(monkeypatch)
-    first.initialize()
-    first_server = first._server
-    first_port = first_server.port
+def test_second_start_stops_the_first_and_becomes_active():
+    """The race from ovos-core#887: two instances both start. Only the
+    second's server remains running - the first's port is really closed."""
+    first = mod.Lan(_skill())
+    first.start()
+    first_server, first_port = first.server, first.server.port
 
-    second = _make_bare_skill(monkeypatch)
-    second.initialize()
-
-    assert mod._active_server is second._server
-    assert mod._active_server is not first_server
-
-    # The first instance's HTTP server must actually be stopped, not
-    # just orphaned - verified by confirming its port no longer
-    # accepts connections.
-    import socket
+    second = mod.Lan(_skill())
+    second.start()
+    assert mod._active_server is second.server is not first_server
     with pytest.raises(OSError):
-        conn = socket.create_connection(("127.0.0.1", first_port), timeout=1)
-        conn.close()
-
-    second.shutdown()
+        socket.create_connection(("127.0.0.1", first_port), timeout=1).close()
+    second.stop()
 
 
-def test_shutdown_of_stale_instance_does_not_raise(monkeypatch):
-    """A duplicate instance whose server was already stopped by a
-    later initialize() must still shut down cleanly when the platform
-    eventually calls shutdown() on it too - not every stale instance
-    is guaranteed to be garbage collected without shutdown() being
-    called on it first."""
-    first = _make_bare_skill(monkeypatch)
-    first.initialize()
-
-    second = _make_bare_skill(monkeypatch)
-    second.initialize()  # stops first's server, becomes active
-
-    first.shutdown()  # must not raise even though its server is already stopped
-    second.shutdown()
-
-
-def test_shutdown_only_clears_active_server_if_it_is_still_self(monkeypatch):
-    """The stale (first) instance's shutdown() must NOT clear
-    _active_server, since by then it points at the second instance's
-    server, not the first's."""
-    first = _make_bare_skill(monkeypatch)
-    first.initialize()
-
-    second = _make_bare_skill(monkeypatch)
-    second.initialize()
-
-    first.shutdown()
-    assert mod._active_server is second._server  # untouched by first's shutdown
-
-    second.shutdown()
+def test_stop_of_stale_instance_does_not_raise_or_clear_the_active_one():
+    first = mod.Lan(_skill())
+    first.start()
+    second = mod.Lan(_skill())
+    second.start()
+    first.stop()                               # its server is stopped already
+    assert mod._active_server is second.server
+    second.stop()
     assert mod._active_server is None
 
 
 # ---------------------------------------------------------------
-# mDNS advertisement singleton - uses a fake Zeroconf (no real
-# network/multicast involved) so these tests are fast and
-# deterministic, while still exercising the real _update_advertisement/
-# _unadvertise code paths rather than mocking them away entirely.
+# mDNS advertisement singleton - a fake Zeroconf (no multicast), still
+# exercising the real advertise/unadvertise code paths.
 # ---------------------------------------------------------------
 
 class _FakeZeroconf:
@@ -145,64 +88,50 @@ class _FakeZeroconf:
         self.closed = True
 
 
-def _make_skill_with_fake_mdns(monkeypatch, name="living room"):
-    s = Intercom.__new__(Intercom)
-    s.log = MagicMock()
-    s.skill_id = "ovos-skill-intercom.test"
-    s._bus = MagicMock()
-    s._settings = {"intercom_name": name}
-    monkeypatch.setattr(Intercom, "lang", "en-us", raising=False)
-    s.add_event = MagicMock()
+@pytest.fixture
+def fake_mdns(monkeypatch):
     monkeypatch.setattr(mod, "Zeroconf", _FakeZeroconf)
     monkeypatch.setattr(mod, "get_local_ip", lambda: "192.168.1.50")
-    return s
 
 
-def test_first_advertisement_registers_and_sets_active(monkeypatch):
-    s = _make_skill_with_fake_mdns(monkeypatch)
-    s.initialize()
-    assert mod._active_advertisement is not None
+def _advertised(name="living room", peer=None):
+    lan = mod.Lan(_skill())
+    lan.start()
+    lan.advertise(name, peer)
+    return lan
+
+
+def test_first_advertisement_registers_and_sets_active(fake_mdns):
+    lan = _advertised(peer="a-pi")
     zc, info = mod._active_advertisement
-    assert zc.registered == [info]
-    s.shutdown()
+    assert zc.registered == [info] and info.properties == {b"peer": b"a-pi"}
+    lan.stop()
 
 
-def test_second_advertisement_unregisters_the_stale_one_first(monkeypatch):
-    """Regression test for the exact failure caught via live testing:
-    without this guard, the second instance's registration attempt
-    fails outright because the first instance's advertisement (same
-    device name) is still live."""
-    first = _make_skill_with_fake_mdns(monkeypatch)
-    first.initialize()
+def test_second_advertisement_unregisters_the_stale_one_first(fake_mdns):
+    first = _advertised()
     first_zc, first_info = mod._active_advertisement
-
-    second = _make_skill_with_fake_mdns(monkeypatch)
-    second.initialize()
-
-    # The stale first advertisement was cleanly torn down...
-    assert first_zc.unregistered == [first_info]
-    assert first_zc.closed is True
-
-    # ...and the second one is now the sole active advertisement.
+    second = _advertised()
+    assert first_zc.unregistered == [first_info] and first_zc.closed is True
     second_zc, second_info = mod._active_advertisement
-    assert second_zc is not first_zc
-    assert second_zc.registered == [second_info]
-
-    second.shutdown()
+    assert second_zc is not first_zc and second_zc.registered == [second_info]
+    second.stop()
 
 
-def test_shutdown_clears_active_advertisement_only_if_still_self(monkeypatch):
-    first = _make_skill_with_fake_mdns(monkeypatch)
-    first.initialize()
-
-    second = _make_skill_with_fake_mdns(monkeypatch)
-    second.initialize()
-
-    first.shutdown()
-    # first's shutdown() has nothing left to unregister (already done
-    # by second's initialize()) and must not disturb second's state.
-    assert mod._active_advertisement is not None
-    assert mod._active_advertisement[0] is second._zc
-
-    second.shutdown()
+def test_stop_clears_active_advertisement_only_if_still_self(fake_mdns):
+    first = _advertised()
+    second = _advertised()
+    first.stop()
+    assert mod._active_advertisement is not None and mod._active_advertisement[0] is second._zc
+    second.stop()
     assert mod._active_advertisement is None
+
+
+def test_same_name_is_not_advertised_again(fake_mdns):
+    lan = _advertised()
+    zc = lan._zc
+    lan.advertise("Living Room")
+    assert lan._zc is zc
+    lan.advertise("Living Room", "a-pi")       # its peers id came: advertised again
+    assert lan._zc is not zc
+    lan.stop()

@@ -11,6 +11,65 @@ skill instead of a much bigger, much more dangerous piece of
 infrastructure - see "Why not just relay to the target's messagebus"
 and "Why this isn't a smaller HiveMind" in the README.
 
+## Two ways: through the house first, the local network as an option
+
+Since 0.3 a message goes **through peers** ([ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers))
+when the device is in a house or a My Emkay, and over **the local network**
+(zeroconf + HTTP, `lan.py`) only for plain OVOS installs in no house:
+
+- `__init__.py` - the skill: intents, receiving, and picking the way.
+- `common.py` - what both share: `normalize_code()`, `normalize_name()`,
+  `match()` (how a spoken target finds a device) and the incoming bus event.
+- `lan.py` - the LAN way. Imported only when zeroconf is installed (the
+  `[lan]` extra), never in a browser, and started only while a household code
+  is set.
+
+Why both, in one skill: peers is the better way - encrypted, no code to say,
+the house decides who may send, and it works in Emkay. But a plain OVOS with
+no house should still have an intercom without setting one up. Splitting the
+LAN way into a skill of its own was considered and rejected: two skills would
+claim the same sentences ("send a message to the bedroom") and fight over
+them in the intent pipeline, and the reply and "all devices" across both ways
+would need a protocol between two skills. One skill with an optional extra
+gives the same separation without that.
+
+### Through peers
+
+The message is peers' addressed offer `ovos.intercom` (its SPEC.md 2.4):
+
+```python
+Message("ovos.intercom.message", {"text": "dinner is ready"},
+        {"peers_to": ["<device id>", ...], "peers_send": "<id>"})
+```
+
+- The skill resolves the spoken target itself, from `ovos.peers.get`'s
+  devices that have the offer (names and rooms, with `match()` - the same
+  rule peers uses), and sends to their ids. "all devices" (`all_devices.voc`)
+  sends to all of them.
+- Peers answers once per device and ends with `ovos.peers.sent {id,
+  delivered, unreachable, refused}`; the skill waits for its own id.
+- On the receiving device the message arrives with `context.peers = {from,
+  name, request}`. The skill answers `{"ok": true}` at once with
+  `message.response()` (as a doorbell rings whether or not anyone answers),
+  then hands it to its own bus thread to be said. A message **without**
+  `context.peers` is the device's own, on its way out, and is ignored - the
+  sending skill hears its own emit too.
+- `ovos.intercom.ping` is answered so peers' probe sees the intercom runs
+  here: that is what makes peers offer `ovos.intercom` on this device, with
+  no configuration. `ovos.peers.probe` on start makes it look at once.
+- Peers never lets `speak` or an utterance cross; only
+  `ovos.intercom.message`, with its text, ever does. The text is capped at
+  1000 characters and its whitespace collapsed.
+
+### Both together
+
+Peers first; then, over the LAN, the targets peers didn't deliver to. A LAN
+device that is also in peers advertises its peers device id in its mDNS TXT
+record (`peer`, not a secret), so the sender skips it when peers reached it
+- never the same message twice. A reply goes back the way the message came:
+to `context.peers.from` through peers, or to the sender's IP and reply port
+over the LAN.
+
 ## Article-stripping via substring match, not per-locale article lists
 
 Caught via live testing on real hardware (two devices on the actual
@@ -26,7 +85,9 @@ device advertised as `"bedroom"`, and the user was correctly, if
 misleadingly, told "I can't find a device called the bedroom".
 
 Fixed by checking substring containment as a fallback after an exact
-match fails: if a known device's normalized name is CONTAINED in the
+match fails (now `common.match()`, the same rule peers uses for
+`context.peers_to`; the longest contained name wins, and a name must be at
+least 3 letters to be found inside a target): if a known device's normalized name is CONTAINED in the
 normalized spoken target, treat it as a match. This generalizes
 across "the"/"a"/"an" and equivalent leading articles in other
 languages without needing a maintained per-locale article list -
@@ -91,19 +152,18 @@ STRING comparison (see `normalize_code()`), not a parsed number - a
 passphrase and a digit PIN are equally valid, whichever a household
 prefers.
 
-## Advertising without a code set
+## The LAN way is on only with a code
 
-A device advertises itself via mDNS as soon as it has a NAME
-configured, independent of whether a CODE is also set yet. This is
-deliberate: it lets a sender's `discover_peer()` call actually FIND a
-partially-configured device and get a specific, useful error
-(`target_no_code_set`) rather than a bare "device not found" that
-would be indistinguishable from "that device doesn't exist / isn't
-on the network at all." The code itself is never included in the
-advertised mDNS data (see "Wire protocol" below) regardless of
-whether it's set.
+Up to 0.2 a device advertised itself as soon as it had a name, even
+without a code, so a sender got `target_no_code_set` rather than "not
+found". Since 0.3 the LAN way is opt-in: the server and the advertisement
+run only while a household code is set - a device in a house needs no code
+at all, and shouldn't open a port on the LAN for nothing. The name defaults
+to the device's name in the house. `target_no_code_set` is still said when
+an older device answers that way. The code itself is never in the advertised
+mDNS data.
 
-## Wire protocol
+## Wire protocol (the LAN way)
 
 A single HTTP POST endpoint (`/message`) on a dynamically-chosen
 port (`HTTPServer(("0.0.0.0", 0), ...)` - the OS picks a free port,
@@ -187,11 +247,11 @@ competing mDNS advertisements for the same device name, with no
 guarantee which one a peer's `discover_peer()` ends up talking to on
 any given send.
 
-Rather than wait on an upstream fix, `Intercom` self-heals via
+Rather than wait on an upstream fix, the LAN way (`lan.Lan`) self-heals via
 module-level (not per-instance) singleton guards. **Two separate
 resources need this, not one** - found out the hard way in v0.0.3,
 which only guarded the HTTP server: `_active_server` tracks whichever
-`IntercomServer` is currently running, and each `initialize()` call
+`IntercomServer` is currently running, and each `Lan.start()` call
 stops any previously-active server before starting its own. That
 alone turned out insufficient - live-tested against v0.0.3, the
 SECOND instance's own mDNS registration attempt then **failed
@@ -203,10 +263,10 @@ peers would have discovered the stale, dead port, not the live one.
 Fixed in v0.0.4 by adding a second, identically-patterned guard,
 `_active_advertisement`, covering the mDNS registration the same way
 `_active_server` covers the HTTP listener - whichever instance's
-`_update_advertisement()` runs last unregisters and closes any
+`Lan.advertise()` runs last unregisters and closes any
 previous advertisement before registering its own.
 
-`shutdown()` is defensive both ways for both resources: safe to call
+`Lan.stop()` (called from the skill's `shutdown()`) is defensive both ways for both resources: safe to call
 on an already-stopped server or already-unregistered advertisement
 (the stale instance being torn down later), and only clears the
 module-level pointer if it's still pointing at that specific
@@ -226,14 +286,14 @@ multicast traffic in CI, see
   model" above.
 - **A stale/renamed device can't be un-advertised remotely** - if a
   device's name is changed, its OLD advertisement is explicitly
-  unregistered first (see `_update_advertisement()`), but if a device
+  unregistered first (see `Lan.advertise()`), but if a device
   goes offline uncleanly (power loss rather than a graceful shutdown
   calling `shutdown()`), its mDNS advertisement can linger in other
   devices' local zeroconf caches until it naturally expires - a real,
   if minor and self-healing, rough edge.
 - **Discovery is a fresh, timed scan per send (~3 seconds), not a
   cached/persistent browser** - a deliberate trade-off (see
-  `discover_peer()`'s docstring): simpler, and avoids keeping a
+  `lan.scan()`'s docstring): simpler, and avoids keeping a
   zeroconf browser running indefinitely for a feature used
   infrequently, at the cost of a few seconds' latency on every send.
 - **A reply attempt that fails is reported generically** - the
@@ -246,13 +306,20 @@ multicast traffic in CI, see
 git clone https://github.com/emkay-voice/ovos-skill-intercom.git
 cd ovos-skill-intercom
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[test]"
+pip install -e ".[test]"        # Python 3.10-3.12: peers' aiortc pins have no wheels for newer ones yet
 ```
 
 ## Running tests
 ```bash
 pytest tests/ -v
 ```
+
+The package is installed (`-e`), and the tests import it as
+`ovos_skill_intercom` (`tests/pytest.ini`: importlib mode, so pytest never
+imports the repository root's `__init__.py` as a plain module).
+`tests/test_peers.py` runs two and three skills against the real peers
+(`Exchange` over loopback links): a name, a room, all devices, the reply,
+the house refusing, and that only `ovos.intercom.message` crosses.
 
 Note: `tests/test_wire_protocol.py` starts real `HTTPServer` instances
 bound to `127.0.0.1` on ephemeral ports - no network access beyond
@@ -282,4 +349,6 @@ Alpha tags become pre-releases.
 
 - License: Apache-2.0
 - `locale/<lang-code>/` layout, `skill.json` inside each locale folder
-- 5 locales: en-us, da-dk, de-de, fr-fr, es-es (project baseline)
+- 7 locales: en-us, da-dk, de-de, fr-fr, es-es, sv-se, nb-no (Swedish and
+  Norwegian machine translated); a test checks every language has every file
+  with the same `{fields}`, and that every locale file is used

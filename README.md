@@ -1,9 +1,9 @@
 # <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png' card_color='#C45A28' width='50' height='50' style='vertical-align:bottom'/> Intercom
 
-LAN intercom for OVOS - "send a message to the bedroom" delivers a
-spoken message to a named peer OVOS device on the same local
-network, with an optional spoken reply sent back. Fully offline,
-available in English, Danish, German, French, and Spanish.
+Intercom for OVOS - *"send a message to the bedroom"*, *"say it in the
+kitchen"*, *"say it on all devices"* - a spoken message to another device in
+the house, with an optional spoken reply sent back. Fully offline, in English,
+Danish, German, French, Spanish, Swedish and Norwegian Bokmål.
 
 It is part of [Emkay](https://github.com/emkay-voice/emkay), OpenVoiceOS in
 the browser, and works on any [OpenVoiceOS](https://openvoiceos.org).
@@ -12,9 +12,9 @@ the browser, and works on any [OpenVoiceOS](https://openvoiceos.org).
 [![PyPI version](https://img.shields.io/pypi/v/ovos-skill-intercom.svg)](https://pypi.org/project/ovos-skill-intercom/)
 
 - [The one non-negotiable boundary](#the-one-non-negotiable-boundary)
-- [Setup](#setup)
 - [Usage](#usage)
-- [How discovery and delivery work](#how-discovery-and-delivery-work)
+- [Two ways to the other devices](#two-ways-to-the-other-devices)
+- [Setup](#setup)
 - [Known limitations](#known-limitations)
 - [Install](#install)
 - [Development](#development)
@@ -23,32 +23,12 @@ the browser, and works on any [OpenVoiceOS](https://openvoiceos.org).
 
 **This skill speaks messages. It never executes commands.** A
 received message is only ever passed to `self.speak()` - it is never
-routed through the intent pipeline. "Set an alarm in the bedroom
-from the living room" is explicitly out of scope; that would be
-remote *command execution*, a categorically different (and far more
-dangerous) capability than delivering a spoken message. See
-[DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) for why relaying to the target's
-own OVOS messagebus was investigated and rejected, and why this
-isn't "a smaller HiveMind."
-
-## Setup
-
-Each device needs a **name** and a shared household **code**, set by
-voice on that specific device:
-```
-"set intercom name to living room"
-"set intercom code to four seven two nine"
-```
-
-Every device that should participate says the **same code** - not a
-separate secret per pair of devices. Say it once per device; any two
-devices with matching codes can message each other.
-
-The name and code can also be set in the skill's settings
-(`intercom_name`, `intercom_code` in its `settings.json`, or a
-settings UI: `settingsmeta.json` gives them a form, as on the Skills page of
-the [control panel](https://github.com/OpenVoiceOS/ovos-control-panel)). A new name is advertised as soon as the settings are
-saved - no restart needed.
+routed through the intent pipeline, and nothing but the message's text
+goes between the devices: never `speak`, never an utterance.
+"Set an alarm in the bedroom from the living room" is explicitly out of
+scope; that would be remote *command execution*, a categorically different
+(and far more dangerous) capability than delivering a spoken message. See
+[DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md).
 
 ## Usage
 ```
@@ -64,58 +44,92 @@ saved - no restart needed.
   -> "yes" -> "go ahead, say your reply" -> [you speak it] -> "reply sent"
 ```
 
-Or say the message in the same sentence:
+Say the message in the same sentence, send it to a room, or to every device:
 ```
-"send a message to the bedroom saying dinner is ready"
-  -> "message sent"
+"send a message to the bedroom saying dinner is ready"   -> "message sent"
+"say it in the kitchen"                                  -> "what should I say?"
+"say it on all devices"                                  -> "what should I say?"
+"send a message to all devices saying dinner is ready"
+```
+```
 "send en besked til soveværelset og sig maden er klar"   (Danish)
-```
-```
-"send en besked til soveværelset"                  (Danish)
-"sende eine nachricht an schlafzimmer"             (German)
-"envoie un message à chambre"                      (French)
-"envía un mensaje a dormitorio"                    (Spanish)
+"sig det i køkkenet" / "sig det på alle enheder"
+"sag es in der küche" / "sag es auf allen geräten"       (German)
+"dis-le dans la cuisine" / "dis-le sur tous les appareils" (French)
+"dilo en la cocina" / "dilo en todos los dispositivos"   (Spanish)
 ```
 
-## How discovery and delivery work
+When some devices got the message and some didn't, it says which didn't.
 
-Peer devices are found by name via mDNS - no IP addresses to type or
-remember. A device advertises itself as soon as it has a **name**
-set, even before a code is configured, so a sender gets a specific,
-useful error (`"the bedroom doesn't have an intercom code set"`)
-rather than a bare "device not found" when the target exists but
-isn't fully set up yet.
+## Two ways to the other devices
 
-Delivery is a single HTTP request over the LAN to the discovered
-peer, carrying the sender's name, the shared code, and the message.
-The code is never included in the mDNS advertisement itself - it
-only ever travels inside the actual message request. See
-[DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) "Wire protocol" for the exact
-request/response shape.
+The skill picks by itself - nothing to choose.
+
+**1. Through the house** - [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers).
+When the device is in a house or a My Emkay, the message goes as an
+*addressed* offer, `ovos.intercom.message` (peers' [SPEC.md 2.4](https://github.com/emkay-voice/ovos-PHAL-plugin-peers/blob/dev/SPEC.md#24-addressed-to-a-named-device-a-room-or-everyone)):
+to a device by its name in the house, to a room, or to everyone.
+
+- **Encrypted**, over WebRTC on the LAN, and **no code to say** - the
+  house's group is the secret.
+- **The house decides who may send to whom**: on a device's peers page,
+  each device in the house *may control* (send messages here) or *may only
+  ask* (may not). My own devices may always.
+- Works **in Emkay** (a browser) and on **any OVOS** - with or without
+  Emkay Home; a house can also meet in a GitHub repository, a WebDAV folder
+  or a shared folder.
+- The device's room is peers' `room` setting, so *"say it in the kitchen"*
+  reaches every device standing there.
+
+**2. The local network** - zeroconf + a small HTTP server, for plain OVOS
+installs in no house. Installed with `ovos-skill-intercom[lan]`, and on
+only when a **household code** is set - no code, no LAN. Never in a
+browser. The same code on every device; it travels in clear text inside the
+message (a WiFi-password level of protection - see
+[Known limitations](#known-limitations)).
+
+**Both**: peers is tried first; a device it doesn't know or can't reach gets
+the message over the LAN. A device that is both in the house and on the LAN
+advertises its peers id (no secret) on the LAN, so it never gets the same
+message twice. A reply goes back the way the message came.
+
+## Setup
+
+**In a house or My Emkay:** nothing. Join the house in the control panel
+(the house page, or Emkay's own menu), and the intercom is offered to the
+others by itself. Set the room in peers' settings if you want to send to rooms.
+
+**On the local network, without a house** - by voice on each device:
+```
+"set intercom name to living room"
+"set intercom code to four seven two nine"
+```
+Every device says the **same code** - not a separate secret per pair. The
+name and code can also be set in the skill's settings (`intercom_name`,
+`intercom_code`; `settingsmeta.json` gives them a form, as on the Skills page
+of the [control panel](https://github.com/OpenVoiceOS/ovos-control-panel)).
+Without a name, the device uses its name in the house. A new name or code
+takes effect as soon as the settings are saved.
 
 ## Known limitations
 
-- **Threat model: a WiFi-password-equivalent, not HiveMind-grade.**
-  No encryption on the wire, and the receiver does report back
-  *which* kind of rejection happened (wrong code vs. no code set at
-  all) rather than staying silent - useful for fixing a real setup
-  problem, at the cost of leaking slightly more than a flat "message
-  not delivered" would. Proportionate to keeping casual LAN presence
-  out, not to defending against a targeted attacker.
-- **Discovery is a fresh ~3-second scan per send**, not a persistent
-  cached browser - simpler, at the cost of a few seconds' latency
-  each time.
-- **A device that goes offline uncleanly** (power loss, not a
-  graceful shutdown) can leave a stale mDNS advertisement lingering
-  in peers' local caches until it naturally expires.
+- **The LAN way is a WiFi-password-equivalent, not HiveMind-grade.** No
+  encryption on the wire, and the receiver reports *which* kind of rejection
+  happened (wrong code vs. no code set). Through the house, messages are
+  encrypted and the house decides who may send.
+- **LAN discovery is a fresh ~3-second scan per send** (only when the LAN
+  way is on).
+- **A LAN device that goes offline uncleanly** can leave a stale mDNS
+  advertisement in other devices' caches until it expires.
+- **Two browsers** (two Emkays) talk through the house only when the
+  network lets them find each other (peers' SPEC part 8, points 4 and 6).
 
-See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) for the full reasoning behind
-each of these, plus why `ovos-skill-network-scanner` was deliberately
-**not** made a dependency despite similar-looking mDNS code.
+See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) for the reasoning.
 
 ## Install
 ```bash
-pip install ovos-skill-intercom
+pip install ovos-skill-intercom          # through the house (peers, with aiortc on a normal OVOS)
+pip install "ovos-skill-intercom[lan]"   # also the local network without a house
 ```
 
 ## Development
@@ -126,7 +140,7 @@ See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/mai
 **Utility**
 
 ## Tags
-#intercom #multi-device #messaging #lan
+#intercom #multi-device #messaging #lan #peers
 
 ## License
 

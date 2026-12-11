@@ -1,7 +1,7 @@
 {
  "settings.section.Intercom": "Intercom",
  "settings.intercom_name": "This device's name",
- "settings.intercom_name.hint": "What the other devices call it, like kitchen.",
+ "settings.intercom_name.hint": "On the local network: what the other devices call this one, like kitchen. In a house, its name there is used.",
  "settings.intercom_code": "Household code",
- "settings.intercom_code.hint": "The same digits on every device that should talk to the others."
+ "settings.intercom_code.hint": "Only for the local network, without a house: the same code on every device. Leave it empty to send through the house only."
 }

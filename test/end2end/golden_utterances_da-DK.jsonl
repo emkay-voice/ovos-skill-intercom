@@ -7,3 +7,7 @@
 {"utterance": "sæt intercom-kode til fire syv to ni", "lang": "da-DK", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
 {"utterance": "sæt intercom-navn til køkken", "lang": "da-DK", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}
 {"utterance": "kald denne enhed kontor til intercom", "lang": "da-DK", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}
+{"utterance": "sig det i køkkenet", "lang": "da-DK", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "sig det inde i soveværelset", "lang": "da-DK", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "sig det på alle enheder", "lang": "da-DK", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}
+{"utterance": "send en besked til alle enheder", "lang": "da-DK", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
