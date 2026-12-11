@@ -6,3 +6,5 @@
 {"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "sett intercom-kode til fire sju to ni", "lang": "nb-NO", "intent_label": "set_intercom_code", "machine_generated": true, "needs_manual": true}
 {"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "sett intercom-navn til kjøkken", "lang": "nb-NO", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}
 {"skill_id": "ovos-skill-intercom.emkay-voice", "utterance": "kall denne enheten kontor for intercom", "lang": "nb-NO", "intent_label": "set_intercom_name", "machine_generated": true, "needs_manual": true}
+{"utterance": "si det i stua", "lang": "nb-NO", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "si det på alle enheter", "lang": "nb-NO", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}

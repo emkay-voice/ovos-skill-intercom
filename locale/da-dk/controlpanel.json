@@ -1,7 +1,7 @@
 {
  "settings.section.Intercom": "Samtaleanlæg",
  "settings.intercom_name": "Denne enheds navn",
- "settings.intercom_name.hint": "Det, de andre enheder kalder den, fx køkken.",
+ "settings.intercom_name.hint": "På det lokale netværk: det, de andre enheder kalder den, fx køkken. I et hus bruges navnet dér.",
  "settings.intercom_code": "Husstandens kode",
- "settings.intercom_code.hint": "De samme cifre på hver enhed, der skal tale med de andre."
+ "settings.intercom_code.hint": "Kun til det lokale netværk uden et hus: den samme kode på hver enhed. Lad den være tom for kun at sende gennem huset."
 }

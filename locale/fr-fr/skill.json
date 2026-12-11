@@ -6,18 +6,19 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Intercom",
-  "description": "Intercom LAN - envoie un message parlé à un appareil OVOS nommé sur le même réseau local. Entièrement hors ligne, aucune connexion internet requise. Parle uniquement, n'exécute jamais de commandes sur l'appareil récepteur.",
+  "description": "Interphone - envoie un message parlé à un appareil nommé, une pièce ou tous les appareils de la maison, avec une réponse parlée. Par la maison ou le réseau local. Ne fait que dire des messages, n'exécute jamais de commandes sur l'appareil qui reçoit.",
   "examples": [
-    "définis le nom intercom à salon",
-    "définis le code intercom à quatre sept deux neuf",
     "envoie un message à chambre",
-    "envoie un message à la chambre disant le dîner est prêt"
+    "envoie un message à la chambre disant le dîner est prêt",
+    "dis-le dans la cuisine",
+    "dis-le sur tous les appareils"
   ],
   "tags": [
     "intercom",
     "multi-appareil",
     "message",
-    "lan"
+    "lan",
+    "peers"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
 }

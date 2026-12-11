@@ -1,7 +1,7 @@
 {
  "settings.section.Intercom": "Intercomunicador",
  "settings.intercom_name": "Nombre de este dispositivo",
- "settings.intercom_name.hint": "Cómo lo llaman los demás dispositivos, por ejemplo cocina.",
+ "settings.intercom_name.hint": "En la red local: cómo lo llaman los demás dispositivos, por ejemplo cocina. En una casa se usa su nombre allí.",
  "settings.intercom_code": "Código del hogar",
- "settings.intercom_code.hint": "Los mismos dígitos en cada dispositivo que deba hablar con los demás."
+ "settings.intercom_code.hint": "Solo para la red local, sin casa: el mismo código en cada dispositivo. Déjalo vacío para enviar solo a través de la casa."
 }

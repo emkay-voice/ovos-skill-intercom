@@ -6,18 +6,19 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Intercom",
-  "description": "LAN-Intercom - sendet eine gesprochene Nachricht an ein benanntes OVOS-Gerät im selben lokalen Netzwerk. Vollständig offline, keine Internetverbindung erforderlich. Nur Sprache, führt niemals Befehle auf dem Empfängergerät aus.",
+  "description": "Gegensprechanlage - sendet eine gesprochene Nachricht an ein benanntes Gerät, einen Raum oder alle Geräte im Haus, mit gesprochener Antwort. Über das Haus oder das lokale Netzwerk. Spricht nur Nachrichten, führt nie Befehle auf dem empfangenden Gerät aus.",
   "examples": [
-    "setze intercom-namen auf wohnzimmer",
-    "setze intercom-code auf vier sieben zwei neun",
     "sende eine nachricht an schlafzimmer",
-    "sende eine nachricht an das schlafzimmer und sag das essen ist fertig"
+    "sende eine nachricht an das schlafzimmer und sag das essen ist fertig",
+    "sag es in der küche",
+    "sag es auf allen geräten"
   ],
   "tags": [
     "intercom",
     "multi-device",
     "nachricht",
-    "lan"
+    "lan",
+    "peers"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
 }

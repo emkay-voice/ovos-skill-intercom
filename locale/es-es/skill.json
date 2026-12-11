@@ -6,18 +6,19 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Intercomunicador",
-  "description": "Intercomunicador LAN - envía un mensaje hablado a un dispositivo OVOS nombrado en la misma red local. Totalmente sin conexión, no requiere internet. Solo habla, nunca ejecuta comandos en el dispositivo receptor.",
+  "description": "Intercomunicador - envía un mensaje hablado a un dispositivo con nombre, una habitación o todos los dispositivos de la casa, con respuesta hablada. A través de la casa o la red local. Solo dice mensajes, nunca ejecuta órdenes en el dispositivo que lo recibe.",
   "examples": [
-    "establece el nombre de intercomunicador en salón",
-    "establece el código de intercomunicador en cuatro siete dos nueve",
     "envía un mensaje a dormitorio",
-    "envía un mensaje a la habitación diciendo la cena está lista"
+    "envía un mensaje a la habitación diciendo la cena está lista",
+    "dilo en la cocina",
+    "dilo en todos los dispositivos"
   ],
   "tags": [
     "intercomunicador",
     "multi-dispositivo",
     "mensaje",
-    "lan"
+    "lan",
+    "peers"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
 }

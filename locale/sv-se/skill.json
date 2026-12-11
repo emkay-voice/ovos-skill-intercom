@@ -6,19 +6,20 @@
   "license": "Apache-2.0",
   "author": "emkay-voice",
   "name": "Intercom",
-  "description": "Intercom i det lokala nätverket - skicka ett talat meddelande till en namngiven OVOS-enhet på samma nätverk. Helt offline, inget internet behövs. Bara tal, kör aldrig kommandon på den mottagande enheten.",
+  "description": "Porttelefon - skicka ett talat meddelande till en namngiven enhet, ett rum eller alla enheter i huset, och få ett talat svar tillbaka. Genom huset eller det lokala nätverket. Säger bara meddelanden och utför aldrig kommandon på den mottagande enheten.",
   "examples": [
-    "ställ in intercom-namn till vardagsrummet",
-    "ställ in intercom-kod till fyra sju två nio",
     "skicka ett meddelande till sovrummet",
-    "skicka ett meddelande till sovrummet och säg maten är klar"
+    "skicka ett meddelande till sovrummet och säg maten är klar",
+    "säg det i köket",
+    "säg det på alla enheter"
   ],
   "tags": [
     "intercom",
     "multi-device",
     "messaging",
     "lan",
-    "home"
+    "home",
+    "peers"
   ],
   "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
 }
