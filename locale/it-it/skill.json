@@ -1,0 +1,25 @@
+{
+  "skill_id": "ovos-skill-intercom.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-intercom",
+  "package_name": "ovos-skill-intercom",
+  "pip_spec": "ovos-skill-intercom",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "name": "Interfono",
+  "description": "Interfono - manda un messaggio parlato a un dispositivo con nome, a una stanza o a tutti i dispositivi della casa, e ricevi una risposta parlata. Tramite la casa o la rete locale. Dice solo messaggi, non esegue mai comandi sul dispositivo che li riceve.",
+  "examples": [
+    "manda un messaggio alla camera da letto",
+    "manda un messaggio alla camera da letto dicendo la cena è pronta",
+    "dillo in cucina",
+    "dillo su tutti i dispositivi"
+  ],
+  "tags": [
+    "intercom",
+    "multi-device",
+    "messaging",
+    "lan",
+    "home",
+    "peers"
+  ],
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
+}

@@ -1,0 +1,4 @@
+envia un missatge a {target} dient {message}
+envia un missatge a {target} que digui {message}
+envia un missatge a {target} i digues {message}
+envia missatge a {target} dient {message}

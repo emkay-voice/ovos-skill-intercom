@@ -1,0 +1,7 @@
+{"utterance": "manda un messaggio alla cucina", "lang": "it-IT", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "invia un messaggio al soggiorno", "lang": "it-IT", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "manda un messaggio alla camera da letto dicendo la cena è pronta", "lang": "it-IT", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message_with_text"}
+{"utterance": "dillo in cucina", "lang": "it-IT", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "dillo su tutti i dispositivi", "lang": "it-IT", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}
+{"utterance": "imposta il codice interfono a quattro sette due nove", "lang": "it-IT", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
+{"utterance": "imposta il nome interfono a cucina", "lang": "it-IT", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}

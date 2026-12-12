@@ -1,0 +1,7 @@
+{
+ "settings.section.Intercom": "Intercom",
+ "settings.intercom_name": "Naam van dit apparaat",
+ "settings.intercom_name.hint": "Op het lokale netwerk: hoe de andere apparaten het noemen, bijvoorbeeld keuken. In een huis wordt de naam daar gebruikt.",
+ "settings.intercom_code": "Huiscode",
+ "settings.intercom_code.hint": "Alleen voor het lokale netwerk, zonder huis: dezelfde code op elk apparaat. Laat leeg om alleen via het huis te versturen."
+}

@@ -1,0 +1,7 @@
+{"utterance": "bidali mezu bat sukaldera", "lang": "eu-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "bidali mezua egongelara", "lang": "eu-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "bidali mezu bat logelara esanez afaria prest dago", "lang": "eu-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message_with_text"}
+{"utterance": "esan hori sukaldean", "lang": "eu-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "esan gailu guztietan", "lang": "eu-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}
+{"utterance": "ezarri interfonoaren kodea lau zazpi bi bederatzi", "lang": "eu-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
+{"utterance": "ezarri interfonoaren izena sukaldea", "lang": "eu-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}

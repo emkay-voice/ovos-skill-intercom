@@ -1,0 +1,7 @@
+{
+ "settings.section.Intercom": "Intercomunicador",
+ "settings.intercom_name": "Nome deste dispositivo",
+ "settings.intercom_name.hint": "Na rede local: como o chaman os outros dispositivos, por exemplo cociña. Nunha casa úsase o nome que ten alí.",
+ "settings.intercom_code": "Código do fogar",
+ "settings.intercom_code.hint": "Só para a rede local, sen unha casa: o mesmo código en cada dispositivo. Déixao baleiro para enviar só a través da casa."
+}

@@ -1,0 +1,25 @@
+{
+  "skill_id": "ovos-skill-intercom.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-intercom",
+  "package_name": "ovos-skill-intercom",
+  "pip_spec": "ovos-skill-intercom",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "name": "Intercomunicador",
+  "description": "Intercomunicador - envía unha mensaxe falada a un dispositivo con nome, un cuarto ou todos os dispositivos da casa, e recibe unha resposta falada. A través da casa ou da rede local. Só di mensaxes, nunca executa ordes no dispositivo que as recibe.",
+  "examples": [
+    "envía unha mensaxe ao dormitorio",
+    "envía unha mensaxe ao dormitorio dicindo a cea está lista",
+    "dio na cociña",
+    "dio en todos os dispositivos"
+  ],
+  "tags": [
+    "intercom",
+    "multi-device",
+    "messaging",
+    "lan",
+    "home",
+    "peers"
+  ],
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
+}

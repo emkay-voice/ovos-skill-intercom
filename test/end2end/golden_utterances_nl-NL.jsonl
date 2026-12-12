@@ -1,0 +1,7 @@
+{"utterance": "stuur een bericht naar de keuken", "lang": "nl-NL", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "stuur bericht naar de woonkamer", "lang": "nl-NL", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "stuur een bericht naar de slaapkamer en zeg het eten is klaar", "lang": "nl-NL", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message_with_text"}
+{"utterance": "zeg het in de keuken", "lang": "nl-NL", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "zeg het op alle apparaten", "lang": "nl-NL", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}
+{"utterance": "stel intercomcode in op vier zeven twee negen", "lang": "nl-NL", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
+{"utterance": "stel intercomnaam in op keuken", "lang": "nl-NL", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}

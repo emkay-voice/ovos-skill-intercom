@@ -1,0 +1,25 @@
+{
+  "skill_id": "ovos-skill-intercom.emkay-voice",
+  "source": "https://github.com/emkay-voice/ovos-skill-intercom",
+  "package_name": "ovos-skill-intercom",
+  "pip_spec": "ovos-skill-intercom",
+  "license": "Apache-2.0",
+  "author": "emkay-voice",
+  "name": "Interfonoa",
+  "description": "Interfonoa - bidali ahozko mezu bat izena duen gailu bati, gela bati edo etxeko gailu guztiei, eta jaso ahozko erantzuna. Etxearen edo sare lokalaren bidez. Mezuak esan besterik ez du egiten, ez du inoiz agindurik exekutatzen jasotzen duen gailuan.",
+  "examples": [
+    "bidali mezu bat logelara",
+    "bidali mezu bat logelara esanez afaria prest dago",
+    "esan hori sukaldean",
+    "esan gailu guztietan"
+  ],
+  "tags": [
+    "intercom",
+    "multi-device",
+    "messaging",
+    "lan",
+    "home",
+    "peers"
+  ],
+  "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-intercom/main/icon.png"
+}
