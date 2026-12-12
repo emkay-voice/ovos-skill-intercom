@@ -349,6 +349,7 @@ Alpha tags become pre-releases.
 
 - License: Apache-2.0
 - `locale/<lang-code>/` layout, `skill.json` inside each locale folder
-- 7 locales: en-us, da-dk, de-de, fr-fr, es-es, sv-se, nb-no (Swedish and
-  Norwegian machine translated); a test checks every language has every file
+- All 14 Emkay languages: en-us, da-dk, sv-se, nb-no, de-de, fr-fr, es-es,
+  it-it, nl-nl, pt-pt, pt-br, ca-es, gl-es, eu-es (all but English and
+  Danish machine translated); a test checks every language has every file
   with the same `{fields}`, and that every locale file is used

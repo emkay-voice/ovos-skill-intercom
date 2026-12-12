@@ -1,0 +1,7 @@
+{"utterance": "envie uma mensagem para a cozinha", "lang": "pt-BR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "mande uma mensagem para a sala", "lang": "pt-BR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "envie uma mensagem para o quarto dizendo o jantar está pronto", "lang": "pt-BR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message_with_text"}
+{"utterance": "fala isso na cozinha", "lang": "pt-BR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "fala isso em todos os dispositivos", "lang": "pt-BR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}
+{"utterance": "defina o código do intercomunicador como quatro sete dois nove", "lang": "pt-BR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
+{"utterance": "defina o nome do intercomunicador como cozinha", "lang": "pt-BR", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}

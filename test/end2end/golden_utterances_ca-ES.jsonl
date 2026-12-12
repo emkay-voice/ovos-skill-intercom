@@ -1,0 +1,7 @@
+{"utterance": "envia un missatge a la cuina", "lang": "ca-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "envia missatge al menjador", "lang": "ca-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message"}
+{"utterance": "envia un missatge al dormitori dient el sopar és a punt", "lang": "ca-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "send_message_with_text"}
+{"utterance": "digues-ho a la cuina", "lang": "ca-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_in"}
+{"utterance": "digues-ho a tots els dispositius", "lang": "ca-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "say_everywhere"}
+{"utterance": "posa el codi de l'intercomunicador a quatre set dos nou", "lang": "ca-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_code"}
+{"utterance": "posa el nom de l'intercomunicador a cuina", "lang": "ca-ES", "skill_id": "ovos-skill-intercom.emkay-voice", "intent_label": "set_intercom_name"}

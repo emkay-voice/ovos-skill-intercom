@@ -1,0 +1,7 @@
+{
+ "settings.section.Intercom": "Interfono",
+ "settings.intercom_name": "Nome di questo dispositivo",
+ "settings.intercom_name.hint": "Sulla rete locale: come lo chiamano gli altri dispositivi, per esempio cucina. In una casa si usa il suo nome lì.",
+ "settings.intercom_code": "Codice di casa",
+ "settings.intercom_code.hint": "Solo per la rete locale, senza una casa: lo stesso codice su ogni dispositivo. Lascialo vuoto per inviare solo tramite la casa."
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-skill-intercom"
-version = "0.3.0"
+version = "0.3.1"
 description = "Intercom for OVOS - send a spoken message to a named device, a room or every device in the house, through the house (ovos-PHAL-plugin-peers) or the local network. Fully offline. Speak-only, never executes commands on the receiving device."
 readme = "README.md"
 license = {text = "Apache-2.0"}

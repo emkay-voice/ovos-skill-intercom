@@ -2,8 +2,10 @@
 
 Intercom for OVOS - *"send a message to the bedroom"*, *"say it in the
 kitchen"*, *"say it on all devices"* - a spoken message to another device in
-the house, with an optional spoken reply sent back. Fully offline, in English,
-Danish, German, French, Spanish, Swedish and Norwegian Bokmål.
+the house, with an optional spoken reply sent back. Fully offline, in all of
+Emkay's 14 languages: English, Danish, Swedish, Norwegian Bokmål, German,
+French, Spanish, Italian, Dutch, Portuguese (Portugal and Brazil), Catalan,
+Galician and Basque.
 
 It is part of [Emkay](https://github.com/emkay-voice/emkay), OpenVoiceOS in
 the browser, and works on any [OpenVoiceOS](https://openvoiceos.org).
@@ -57,7 +59,14 @@ Say the message in the same sentence, send it to a room, or to every device:
 "sag es in der küche" / "sag es auf allen geräten"       (German)
 "dis-le dans la cuisine" / "dis-le sur tous les appareils" (French)
 "dilo en la cocina" / "dilo en todos los dispositivos"   (Spanish)
+"dillo in cucina" / "dillo su tutti i dispositivi"       (Italian)
+"zeg het in de keuken" / "zeg het op alle apparaten"     (Dutch)
+"diz isso na cozinha" / "fala isso na cozinha"           (Portuguese, Portugal / Brazil)
 ```
+
+All languages but English and Danish are machine translated - corrections
+from native speakers are very welcome, here or through
+[OVOS Localize](https://github.com/OpenVoiceOS/ovos-localize).
 
 When some devices got the message and some didn't, it says which didn't.
 
@@ -127,6 +136,12 @@ takes effect as soon as the settings are saved.
 See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/main/DEVELOPMENT.md) for the reasoning.
 
 ## Install
+
+The intercom needs [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers)
+0.2 or newer for the house, and pip brings it along. On a normal OVOS that
+includes aiortc for WebRTC - its pinned versions have wheels for Python
+3.10-3.12.
+
 ```bash
 pip install ovos-skill-intercom          # through the house (peers, with aiortc on a normal OVOS)
 pip install "ovos-skill-intercom[lan]"   # also the local network without a house

@@ -1,0 +1,4 @@
+stuur een bericht naar {target} met de tekst {message}
+stuur een bericht naar {target} en zeg {message}
+stuur bericht naar {target} en zeg {message}
+stuur een intercombericht naar {target} en zeg {message}

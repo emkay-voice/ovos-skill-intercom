@@ -1,0 +1,7 @@
+{
+ "settings.section.Intercom": "Intercomunicador",
+ "settings.intercom_name": "Nom d'aquest dispositiu",
+ "settings.intercom_name.hint": "A la xarxa local: com l'anomenen els altres dispositius, per exemple cuina. En una casa, s'hi fa servir el seu nom.",
+ "settings.intercom_code": "Codi de la llar",
+ "settings.intercom_code.hint": "Només per a la xarxa local, sense una casa: el mateix codi a cada dispositiu. Deixa-ho buit per enviar només a través de la casa."
+}

@@ -1,0 +1,7 @@
+{
+ "settings.section.Intercom": "Interfonoa",
+ "settings.intercom_name": "Gailu honen izena",
+ "settings.intercom_name.hint": "Sare lokalean: beste gailuek nola deitzen dioten, adibidez sukaldea. Etxe batean, han duen izena erabiltzen da.",
+ "settings.intercom_code": "Etxeko kodea",
+ "settings.intercom_code.hint": "Sare lokalerako bakarrik, etxerik gabe: kode bera gailu guztietan. Utzi hutsik etxearen bidez bakarrik bidaltzeko."
+}
