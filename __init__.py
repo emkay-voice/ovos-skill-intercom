@@ -22,6 +22,13 @@ Two ways, picked by themselves:
 
 Peers is tried first; what it doesn't reach goes over the LAN, never twice
 to the same device.
+
+The control panel page (controlpanel.json, bus prefix ``ovos.intercom.``):
+``ovos.intercom.status`` says how this device sends, whether it takes
+messages, and which devices it can send to; ``ovos.intercom.test`` sends one
+of them a test message. "Take messages" off (``receive``, a Home with no
+speaker): the device still sends, but peers no longer offers it as a place
+to send to, and it isn't advertised on the LAN.
 """
 import re
 import sys
@@ -69,11 +76,14 @@ class Intercom(OVOSSkill):
         self.add_event(INCOMING_MESSAGE_BUS_EVENT, self._handle_incoming_message)
         self.add_event(PEERS_MESSAGE, self._handle_peer_message)
         self.add_event(PEERS_PING, self._handle_ping)
+        self.add_event("ovos.intercom.status", self._handle_status)
+        self.add_event("ovos.intercom.test", self._handle_test)
         self.add_event("ovos.peers.get.response", self._on_peers_status)
         self.add_event("ovos.peers.changed", self._on_peers_status)
         # a new code or name in settings.json, a settings UI or a synced
         # backend: ovos-workshop calls this after reloading settings
-        self.settings_change_callback = self._update_lan
+        self.settings_change_callback = self._on_settings_changed
+        self._receiving = self._receives()
         self._update_lan()
         # tell peers the intercom runs here (it offers ovos.intercom then),
         # and learn this device's id and name in the house
@@ -92,6 +102,23 @@ class Intercom(OVOSSkill):
         return normalize_name(self.settings.get("intercom_name")) or \
             normalize_name(getattr(self, "_peers", {}).get("name"))
 
+    def _receives(self):
+        """Does this device take messages? Off on one with no speaker."""
+        return self.settings.get("receive", True) is not False
+
+    def _on_settings_changed(self):
+        self._update_lan()
+        if self._receives() != getattr(self, "_receiving", True):
+            self._receiving = self._receives()
+            self.bus.emit(Message("ovos.peers.probe"))      # peers asks again: offered or send-only
+
+    def _advertise(self):
+        """On the LAN only while it takes messages; the server stays, for replies."""
+        if self._receives():
+            self.lan.advertise(self._own_name(), self._peers.get("device"))
+        else:
+            self.lan.unadvertise()
+
     def _update_lan(self):
         mod = lan_module()
         code = normalize_code(self.settings.get("intercom_code"))
@@ -103,25 +130,29 @@ class Intercom(OVOSSkill):
         if self.lan is None:
             self.lan = mod.Lan(self)
             self.lan.start()
-        self.lan.advertise(self._own_name(), self._peers.get("device"))
+        self._advertise()
 
     def _on_peers_status(self, message):
         if isinstance(message.data, dict) and message.data.get("device"):
             self._peers = message.data
             if self.lan is not None:
-                self.lan.advertise(self._own_name(), self._peers.get("device"))
+                self._advertise()
 
     # -----------------------------------------------------------
     # Receiving
     # -----------------------------------------------------------
     def _handle_ping(self, message):
-        self.bus.emit(message.response({"ok": True}))
+        # receive False: peers makes the offer send-only here (its SPEC.md 2.4)
+        self.bus.emit(message.response({"ok": True, "receive": self._receives()}))
 
     def _handle_peer_message(self, message):
         """A message another device sent through peers. Without
         context.peers it is this device's own, on its way out: not for us."""
         peers = (message.context or {}).get("peers") or {}
         if not peers.get("from"):
+            return
+        if not self._receives():
+            self.bus.emit(message.response({"ok": False, "error": {"code": "not_receiving"}}))
             return
         text = " ".join(str((message.data or {}).get("text") or "").split())[:MAX_TEXT]
         if not text:
@@ -191,15 +222,20 @@ class Intercom(OVOSSkill):
     # -----------------------------------------------------------
     # Sending
     # -----------------------------------------------------------
+    def _locale_file(self, name):
+        """locale/<lang>/<name> in this device's language (or its nearest), or None."""
+        lang = (self.lang or "en-us").lower()
+        path = Path(self.res_dir) / "locale" / lang / name
+        if not path.exists():
+            candidates = sorted((Path(self.res_dir) / "locale").glob(lang.split("-")[0] + f"-*/{name}"))
+            path = candidates[0] if candidates else Path(self.res_dir) / "locale" / "en-us" / name
+        return path if path.exists() else None
+
     def _voc(self, name):
         """The phrases of locale/<lang>/<name>.voc, longest first."""
-        lang = (self.lang or "en-us").lower()
-        path = Path(self.res_dir) / "locale" / lang / f"{name}.voc"
-        if not path.exists():
-            candidates = sorted((Path(self.res_dir) / "locale").glob(lang.split("-")[0] + f"-*/{name}.voc"))
-            if not candidates:
-                return []
-            path = candidates[0]
+        path = self._locale_file(f"{name}.voc")
+        if path is None:
+            return []
         words = []
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip().lower()
@@ -348,6 +384,45 @@ class Intercom(OVOSSkill):
             self.speak_dialog("target_no_code_set", {"target": target_raw})
         else:
             self.speak_dialog("target_unreachable", {"target": target_raw})
+
+    # -----------------------------------------------------------
+    # The control panel page
+    # -----------------------------------------------------------
+    def _status(self):
+        """How this device sends, whether it takes messages, and where to."""
+        devices = self._peer_devices()
+        rows = [{"id": d["id"], "name": d.get("name") or d["id"], "room": d.get("room") or "", "via": "house"}
+                for d in devices or []]
+        lan = lan_module() if getattr(self, "lan", None) is not None else None
+        if lan:
+            known = {r["id"] for r in rows} | {normalize_name(r["name"]) for r in rows}
+            for name, info in sorted(lan.scan().items()):
+                if info.get("peer") not in known and name not in known:
+                    rows.append({"id": "lan:" + name, "name": name, "room": "", "via": "lan"})
+        way = ("both" if lan else "house") if devices is not None else ("lan" if lan else "none")
+        receive = self._receives()
+        return {"way": way, "can_send": way != "none", "receive": receive,
+                "receive_state": "yes" if receive else "no", "devices": rows}
+
+    def _handle_status(self, message):
+        self.bus.emit(message.response(self._status()))
+
+    def _handle_test(self, message):
+        """A test message to one device of the page's list."""
+        target = str((message.data or {}).get("id") or "")
+        path = self._locale_file("test_message.dialog")
+        text = path.read_text(encoding="utf-8").strip().splitlines()[0] if path else "test"
+        ok = False
+        if target.startswith("lan:"):
+            lan = lan_module() if getattr(self, "lan", None) is not None else None
+            info = lan.scan().get(target[4:]) if lan else None
+            ok = bool(info) and lan.send_message(
+                info["ip"], info["port"], self._own_name() or "",
+                normalize_code(self.settings.get("intercom_code")) or "", text, self.lan.port) == lan.STATUS_OK
+        elif target:
+            result = self._send_peers([target], text)
+            ok = bool(result and result.get("delivered"))
+        self.bus.emit(message.response({"ok": True} if ok else {"error": "intercom.err.test"}))
 
     @intent_handler("send_message.intent")
     def handle_send_message(self, message):

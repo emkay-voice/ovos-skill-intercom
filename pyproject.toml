@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-skill-intercom"
-version = "0.3.1"
+version = "0.4.0"
 description = "Intercom for OVOS - send a spoken message to a named device, a room or every device in the house, through the house (ovos-PHAL-plugin-peers) or the local network. Fully offline. Speak-only, never executes commands on the receiving device."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -22,9 +22,9 @@ classifiers = [
 dependencies = [
     "ovos-workshop>=0.0.15,<10.0.0",
     # the house and My Emkay: messages go through peers (SPEC.md 2.4)
-    "ovos-PHAL-plugin-peers>=0.2.0",
+    "ovos-PHAL-plugin-peers>=0.3.0",
     # a normal OVOS connects to the others with aiortc; a browser (Emkay) has its own WebRTC
-    "ovos-PHAL-plugin-peers[webrtc]>=0.2.0; sys_platform != 'emscripten'",
+    "ovos-PHAL-plugin-peers[webrtc]>=0.3.0; sys_platform != 'emscripten'",
 ]
 
 [project.optional-dependencies]
@@ -48,4 +48,4 @@ packages = ["ovos_skill_intercom"]
 ovos_skill_intercom = ""
 
 [tool.setuptools.package-data]
-ovos_skill_intercom = ["locale/**/*", "*.png", "settingsmeta.json"]
+ovos_skill_intercom = ["locale/**/*", "*.png", "controlpanel.json", "controlpanel.svg"]

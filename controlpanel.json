@@ -1,0 +1,111 @@
+{
+ "controlpanel": 1,
+ "id": "intercom",
+ "title": "intercom.title",
+ "heading": "intercom.heading",
+ "group": "home",
+ "groups": [
+  {
+   "id": "home",
+   "title": {
+    "key": "nav.group.home",
+    "label": "Home"
+   },
+   "order": 9,
+   "level": "everyday"
+  }
+ ],
+ "icon": "controlpanel.svg",
+ "bus": "ovos.intercom.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "intercom.intro"
+  },
+  {
+   "type": "status",
+   "heading": "intercom.now",
+   "query": "ovos.intercom.status",
+   "rows": [
+    {
+     "label": "intercom.way",
+     "value": "{way@intercom.way}"
+    },
+    {
+     "label": "intercom.receive",
+     "value": "{receive_state@intercom.receive}"
+    },
+    {
+     "text": "intercom.none.help",
+     "when": "!can_send"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "intercom.devices",
+   "query": "ovos.intercom.status",
+   "items": "devices",
+   "key": "id",
+   "title": "{name}",
+   "text": "{room}",
+   "meta": "intercom.devices.meta",
+   "empty": "intercom.devices.none",
+   "actions": [
+    {
+     "label": "intercom.test",
+     "send": "ovos.intercom.test",
+     "done": "intercom.test.done"
+    }
+   ]
+  },
+  {
+   "type": "form",
+   "heading": "intercom.settings",
+   "save": {
+    "settings": true
+   },
+   "fields": [
+    {
+     "name": "receive",
+     "label": "intercom.receive.field",
+     "type": "checkbox",
+     "default": true,
+     "hint": "intercom.receive.hint"
+    }
+   ]
+  },
+  {
+   "type": "form",
+   "heading": "intercom.lan",
+   "advanced": true,
+   "save": {
+    "settings": true
+   },
+   "fields": [
+    {
+     "name": "intercom_name",
+     "label": "intercom.lan.name",
+     "max_length": 40,
+     "hint": "intercom.lan.name.hint"
+    },
+    {
+     "name": "intercom_code",
+     "label": "intercom.lan.code",
+     "max_length": 100,
+     "hint": "intercom.lan.code.hint"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "heading": "intercom.help.title",
+   "steps": [
+    "intercom.help.house",
+    "intercom.help.lan",
+    "intercom.help.boundary"
+   ],
+   "advanced": true
+  }
+ ]
+}

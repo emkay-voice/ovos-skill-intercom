@@ -17,6 +17,7 @@ the browser, and works on any [OpenVoiceOS](https://openvoiceos.org).
 - [Usage](#usage)
 - [Two ways to the other devices](#two-ways-to-the-other-devices)
 - [Setup](#setup)
+- [The control panel page](#the-control-panel-page)
 - [Known limitations](#known-limitations)
 - [Install](#install)
 - [Development](#development)
@@ -76,7 +77,7 @@ The skill picks by itself - nothing to choose.
 
 **1. Through the house** - [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers).
 When the device is in a house or a My Emkay, the message goes as an
-*addressed* offer, `ovos.intercom.message` (peers' [SPEC.md 2.4](https://github.com/emkay-voice/ovos-PHAL-plugin-peers/blob/dev/SPEC.md#24-addressed-to-a-named-device-a-room-or-everyone)):
+*addressed* offer, `ovos.intercom.message` (peers' [SPEC.md 2.4](https://github.com/emkay-voice/ovos-PHAL-plugin-peers/blob/main/SPEC.md#24-addressed-to-a-named-device-a-room-or-everyone)):
 to a device by its name in the house, to a room, or to everyone.
 
 - **Encrypted**, over WebRTC on the LAN, and **no code to say** - the
@@ -114,11 +115,29 @@ others by itself. Set the room in peers' settings if you want to send to rooms.
 "set intercom code to four seven two nine"
 ```
 Every device says the **same code** - not a separate secret per pair. The
-name and code can also be set in the skill's settings (`intercom_name`,
-`intercom_code`; `settingsmeta.json` gives them a form, as on the Skills page
-of the [control panel](https://github.com/OpenVoiceOS/ovos-control-panel)).
-Without a name, the device uses its name in the house. A new name or code
-takes effect as soon as the settings are saved.
+name and code can also be set on the intercom's page in the control panel
+(under *Advanced*), or in the skill's `settings.json` (`intercom_name`,
+`intercom_code`). Without a name, the device uses its name in the house. A
+new name or code takes effect as soon as the settings are saved.
+
+## The control panel page
+
+**Intercom**, in the Home row of the
+[control panel](https://github.com/OpenVoiceOS/ovos-control-panel) next to
+the house (`controlpanel.json`, in all 14 languages):
+
+- **Now** - how this device sends (through the house, over the local
+  network, both, or not yet - with what to do then), and whether it takes
+  messages.
+- **Devices it can send to**, each with *Send a test message* - to see that
+  it works without saying anything.
+- **Take messages** - turn it off on a device with no speaker, like an Emkay
+  Home in a cupboard. It still sends, but peers no longer offers it as a
+  place to send to (peers 0.3's *send-only*), so it never counts as
+  *delivered* when nobody heard it.
+- **Advanced**: the local network's name and household code, and how it works.
+
+Who may send to whom is set on the house's page (peers), so it is in one place.
 
 ## Known limitations
 
@@ -138,7 +157,7 @@ See [DEVELOPMENT.md](https://github.com/emkay-voice/ovos-skill-intercom/blob/mai
 ## Install
 
 The intercom needs [ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers)
-0.2 or newer for the house, and pip brings it along. On a normal OVOS that
+0.3 or newer for the house, and pip brings it along. On a normal OVOS that
 includes aiortc for WebRTC - its pinned versions have wheels for Python
 3.10-3.12.
 
