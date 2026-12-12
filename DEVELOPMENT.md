@@ -70,6 +70,26 @@ record (`peer`, not a secret), so the sender skips it when peers reached it
 to `context.peers.from` through peers, or to the sender's IP and reply port
 over the LAN.
 
+### The control panel page
+
+`controlpanel.json` (the control panel's format: its docs/controlpanel-json.md),
+with its words in `locale/<lang>/controlpanel.json` and the menu icon
+`controlpanel.svg` (an outline of the app icon). It replaces
+`settingsmeta.json`: the forms save the skill's own `settings.json`.
+
+- `ovos.intercom.status` - `{way, can_send, receive, receive_state, devices}`:
+  `way` is `house`, `lan`, `both` or `none`; `devices` are peers' devices
+  that have the intercom (`via: house`) and, with the LAN on, the LAN's that
+  peers doesn't know (`via: lan`, id `lan:<name>`).
+- `ovos.intercom.test` - `{id}`: `test_message.dialog` sent to that device;
+  `{"ok": true}` or `{"error": "intercom.err.test"}`.
+- `receive` (default true). Off: the ping answers `{"receive": false}`, so
+  peers (≥ 0.3) makes `ovos.intercom` *send-only* here - the device still
+  sends, the others never see it as a receiver; a message that comes anyway
+  is answered `not_receiving`; and it isn't advertised on the LAN (the server
+  stays, for replies). Changing it sends `ovos.peers.probe`, so peers looks
+  at once.
+
 ## Article-stripping via substring match, not per-locale article lists
 
 Caught via live testing on real hardware (two devices on the actual
