@@ -71,6 +71,10 @@ from native speakers are very welcome, here or through
 
 When some devices got the message and some didn't, it says which didn't.
 
+## On a screen
+
+On a device with a screen (Emkay, a Mark II, any OVOS GUI) a message is seen as well as heard: a short chime, then a ringing card with who it's from, the message as text – to read if you missed it – and how to answer. The reply is shown on the card when it's sent. On the sending device a small card says whether the message arrived, or which devices couldn't be reached. The cards are drawn as SVG for the stock `SYSTEM_ImageFrame`, so nothing is shipped or fetched, and the screen is let go after a while.
+
 ## Two ways to the other devices
 
 The skill picks by itself - nothing to choose.

@@ -283,3 +283,41 @@ def test_no_reply_address_skips_reply_prompt(skill):
     skill.ask_yesno = MagicMock()
     skill._handle_incoming_message(_msg(sender_name="bedroom", message="hi", sender_ip=None, reply_port=None))
     skill.ask_yesno.assert_not_called()
+
+
+def test_a_message_is_seen_as_well_as_heard(skill):
+    """#8: a chime, then a ringing card with who and what, and how to answer;
+    the reply on the card when it's sent."""
+    import base64
+    skill.speak_dialog = MagicMock()
+    skill.speak = MagicMock()
+    skill.play_audio = MagicMock()
+    skill.ask_yesno = MagicMock(return_value="yes")
+    skill.get_response = MagicMock(return_value="on my way")
+    skill._send_peers = MagicMock(return_value={"delivered": [{"id": "a-pi", "name": "Living room"}]})
+    shown = []
+    skill._show = lambda image: shown.append(base64.b64decode(image.split(",", 1)[1]).decode())
+    skill._handle_incoming_message(_msg(sender_name="Living room", message="dinner's ready", peer="a-pi"))
+    assert skill.play_audio.call_args[0][0].endswith("ovos-skill-intercom-chime.wav")
+    first, last = shown
+    assert "Message from Living room" in first and "dinner" in first
+    assert "Say yes to answer" in first and "<animate" in first          # ringing
+    assert "on my way" in last and "Reply sent" in last
+
+
+def test_the_sender_sees_whether_it_arrived(skill):
+    import base64
+    skill.speak_dialog = MagicMock()
+    shown = []
+    skill._show = lambda image: shown.append(base64.b64decode(image.split(",", 1)[1]).decode())
+    skill.settings.update({"intercom_name": "kitchen"})
+    skill._peers = {"b-bed": {"id": "b-bed", "name": "bedroom"}}
+    skill._peer_devices = MagicMock(return_value=[{"id": "b-bed", "name": "bedroom"}])
+    skill._send_peers = MagicMock(return_value={"unreachable": [{"id": "b-bed", "name": "bedroom"}]})
+    skill._send("bedroom", "dinner")
+    assert shown and "dinner" in shown[-1] and "reach" in shown[-1]
+
+
+def test_no_screen_is_no_problem(skill):
+    skill._show(screen_card := __import__("ovos_skill_intercom.screen", fromlist=["card"]).card("x"))
+    assert screen_card.startswith("data:image/svg+xml;base64,")
