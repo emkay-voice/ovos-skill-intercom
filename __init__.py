@@ -225,10 +225,13 @@ class Intercom(OVOSSkill):
     def _locale_file(self, name):
         """locale/<lang>/<name> in this device's language (or its nearest), or None."""
         lang = (self.lang or "en-us").lower()
-        path = Path(self.res_dir) / "locale" / lang / name
+        base = Path(self.res_dir) / "locale"
+        # the folder whatever the case of its tag: "pt-pt" is locale/pt-PT
+        folder = next((d.name for d in base.iterdir() if d.name.lower() == lang), lang) if base.is_dir() else lang
+        path = base / folder / name
         if not path.exists():
             candidates = sorted((Path(self.res_dir) / "locale").glob(lang.split("-")[0] + f"-*/{name}"))
-            path = candidates[0] if candidates else Path(self.res_dir) / "locale" / "en-us" / name
+            path = candidates[0] if candidates else Path(self.res_dir) / "locale" / "en-US" / name
         return path if path.exists() else None
 
     def _voc(self, name):
