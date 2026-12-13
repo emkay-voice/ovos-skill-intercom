@@ -30,6 +30,7 @@ def bare_skill(monkeypatch, bus=None, settings=None):
     s._lang_resources = {}
     s.lan = None
     s._peers = {}
+    s._satellites, s._asked_from = {}, {}
     return s
 
 

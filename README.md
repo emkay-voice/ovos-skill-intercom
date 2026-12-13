@@ -15,7 +15,7 @@ the browser, and works on any [OpenVoiceOS](https://openvoiceos.org).
 
 - [The one non-negotiable boundary](#the-one-non-negotiable-boundary)
 - [Usage](#usage)
-- [Two ways to the other devices](#two-ways-to-the-other-devices)
+- [Two ways to the other devices](#three-ways-to-the-other-devices)
 - [Setup](#setup)
 - [The control panel page](#the-control-panel-page)
 - [Known limitations](#known-limitations)
@@ -75,7 +75,7 @@ When some devices got the message and some didn't, it says which didn't.
 
 On a device with a screen (Emkay, a Mark II, any OVOS GUI) a message is seen as well as heard: a short chime, then a ringing card with who it's from, the message as text – to read if you missed it – and how to answer. The reply is shown on the card when it's sent. On the sending device a small card says whether the message arrived, or which devices couldn't be reached. The cards are drawn as SVG for the stock `SYSTEM_ImageFrame`, so nothing is shipped or fetched, and the screen is let go after a while.
 
-## Two ways to the other devices
+## Three ways to the other devices
 
 The skill picks by itself - nothing to choose.
 
@@ -102,10 +102,21 @@ browser. The same code on every device; it travels in clear text inside the
 message (a WiFi-password level of protection - see
 [Known limitations](#known-limitations)).
 
-**Both**: peers is tried first; a device it doesn't know or can't reach gets
-the message over the LAN. A device that is both in the house and on the LAN
-advertises its peers id (no secret) on the LAN, so it never gets the same
-message twice. A reply goes back the way the message came.
+**3. HiveMind satellites** - on an OVOS that satellites think with (Emkay
+Home), the intercom knows which satellites are connected (hivemind-core's
+`hive.client.connect` / `disconnect`) and finds them by their name, the same
+way as peers' names. A message to one is sent to it as a `speak` addressed to
+that satellite: its voice says it, and it is never a sentence its listener
+heard - the boundary holds over HiveMind too. A message said *on* a
+satellite is from that satellite (*"message from the bedroom"*), and the
+answer goes back to it.
+
+**Together**: peers is tried first; a device it doesn't know or can't reach gets
+the message over the LAN, and the satellites get theirs through HiveMind.
+A device that is both in the house and on the LAN advertises its peers id
+(no secret) on the LAN, and a satellite with the same name as a peers or LAN
+device is left out, so nothing gets the same message twice. A reply goes back
+the way the message came.
 
 ## Setup
 
