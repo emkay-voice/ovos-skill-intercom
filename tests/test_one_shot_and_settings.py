@@ -70,13 +70,13 @@ LANGS = sorted(p.name for p in LOCALE.iterdir() if (p / "send_message.intent").i
 # held to it until its send intent arrives.
 @pytest.mark.parametrize("lang", LANGS)
 def test_every_language_has_every_file(lang):
-    for name in sorted(p.name for p in (LOCALE / "en-us").iterdir()):
+    for name in sorted(p.name for p in (LOCALE / "en-US").iterdir()):
         assert (LOCALE / lang / name).read_text(encoding="utf-8").strip(), f"{lang}/{name}"
 
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_dialog_fields_match_english(lang):
-    for en in (LOCALE / "en-us").glob("*.dialog"):
+    for en in (LOCALE / "en-US").glob("*.dialog"):
         fields = set(re.findall(r"\{(\w+)\}", en.read_text()))
         other = set(re.findall(r"\{(\w+)\}", (LOCALE / lang / en.name).read_text(encoding="utf-8")))
         assert other == fields, f"{lang}/{en.name}"
@@ -93,13 +93,13 @@ def test_no_adjacent_slots(intent):
 def test_every_dialog_and_intent_is_used():
     """Code that isn't used rots: no locale file the skill never reads."""
     code = (ROOT / "__init__.py").read_text(encoding="utf-8")
-    for p in (LOCALE / "en-us").iterdir():
+    for p in (LOCALE / "en-US").iterdir():
         if p.suffix in (".dialog", ".intent", ".voc"):
             assert f'"{p.stem}' in code, p.name
 
 
 def test_golden_utterances_name_real_intents():
-    intents = {p.stem for p in (LOCALE / "en-us").glob("*.intent")}
+    intents = {p.stem for p in (LOCALE / "en-US").glob("*.intent")}
     for f in (ROOT / "test" / "end2end").glob("*.jsonl"):
         for line in f.read_text(encoding="utf-8").splitlines():
             assert json.loads(line)["intent_label"] in intents, (f.name, line)
