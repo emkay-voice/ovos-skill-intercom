@@ -15,7 +15,7 @@ the browser, and works on any [OpenVoiceOS](https://openvoiceos.org).
 
 - [The one non-negotiable boundary](#the-one-non-negotiable-boundary)
 - [Usage](#usage)
-- [Two ways to the other devices](#three-ways-to-the-other-devices)
+- [Three ways to the other devices](#three-ways-to-the-other-devices)
 - [Setup](#setup)
 - [The control panel page](#the-control-panel-page)
 - [Known limitations](#known-limitations)
