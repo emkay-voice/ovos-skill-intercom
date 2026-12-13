@@ -33,6 +33,7 @@ to send to, and it isn't advertised on the LAN.
 import re
 import sys
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -54,6 +55,8 @@ ALL = "all"
 MAX_TEXT = 1000
 #: how long to wait for peers to say who got it (it waits 5 s per device)
 SEND_WAIT = 8
+#: how long an answer to a message a satellite sent goes back to it
+REPLY_WINDOW = 15 * 60
 
 
 def lan_module():
@@ -81,6 +84,12 @@ class Intercom(OVOSSkill):
         self.add_event("ovos.intercom.test", self._handle_test)
         self.add_event("ovos.peers.get.response", self._on_peers_status)
         self.add_event("ovos.peers.changed", self._on_peers_status)
+        # an OVOS that HiveMind satellites think with (Emkay Home): who is
+        # connected, so a message can be said on a satellite (#13)
+        self._satellites = {}               # peer -> {"name", "session_id"}
+        self._asked_from = {}               # device id messaged from a satellite -> (satellite peer, when)
+        self.add_event("hive.client.connect", self._on_satellite_connect)
+        self.add_event("hive.client.disconnect", self._on_satellite_disconnect)
         # a new code or name in settings.json, a settings UI or a synced
         # backend: ovos-workshop calls this after reloading settings
         self.settings_change_callback = self._on_settings_changed
@@ -140,6 +149,36 @@ class Intercom(OVOSSkill):
                 self._advertise()
 
     # -----------------------------------------------------------
+    # HiveMind satellites (#13): an Emkay that lets the house think
+    # -----------------------------------------------------------
+    def _on_satellite_connect(self, message):
+        peer = (message.data or {}).get("peer") or ""
+        if "::" in peer:
+            self._satellites[peer] = {"name": peer.split("::", 1)[0],
+                                      "session_id": (message.data or {}).get("session_id") or ""}
+
+    def _on_satellite_disconnect(self, message):
+        self._satellites.pop((message.data or {}).get("peer") or "", None)
+
+    def _satellite_of(self, message):
+        """The satellite a request came from (hivemind-core stamps its peer as
+        the source), or None when it was said here."""
+        source = (message.context or {}).get("source") if message is not None else None
+        for peer in source if isinstance(source, list) else [source]:
+            if peer in getattr(self, "_satellites", {}):
+                return peer
+        return None
+
+    def _say_on_satellite(self, peer, sender, text):
+        """Say a message on a satellite: a speak for its voice only, never a
+        sentence its listener heard - the boundary holds over HiveMind too."""
+        sat = self._satellites.get(peer) or {}
+        line = f"{self._line('message_from', {'sender': sender})}. {text}" if sender else text
+        self.bus.emit(Message("speak", {"utterance": line, "expect_response": False},
+                              {"destination": [peer], "source": "ovos-skill-intercom",
+                               "session": {"session_id": sat.get("session_id") or ""}}))
+
+    # -----------------------------------------------------------
     # On a screen (#8)
     # -----------------------------------------------------------
     def _line(self, name, data=None):
@@ -188,17 +227,24 @@ class Intercom(OVOSSkill):
         peers = (message.context or {}).get("peers") or {}
         if not peers.get("from"):
             return
-        if not self._receives():
-            self.bus.emit(message.response({"ok": False, "error": {"code": "not_receiving"}}))
-            return
         text = " ".join(str((message.data or {}).get("text") or "").split())[:MAX_TEXT]
         if not text:
             self.bus.emit(message.response({"ok": False, "error": {"code": "empty"}}))
             return
+        sender = " ".join(str((message.data or {}).get("satellite") or "").split())[:60] or peers.get("name") or ""
+        asked = getattr(self, "_asked_from", {}).get(peers["from"])
+        if asked and asked[0] in getattr(self, "_satellites", {}) and time.monotonic() - asked[1] < REPLY_WINDOW:
+            # an answer to a message a satellite sent: back to that satellite
+            self.bus.emit(message.response({"ok": True}))
+            self._say_on_satellite(asked[0], sender, text)
+            return
+        if not self._receives():
+            self.bus.emit(message.response({"ok": False, "error": {"code": "not_receiving"}}))
+            return
         # answered before it is said: the sender hears "sent" while it rings here
         self.bus.emit(message.response({"ok": True}))
         self.bus.emit(Message(INCOMING_MESSAGE_BUS_EVENT, {
-            "sender_name": peers.get("name") or "", "message": text, "peer": peers["from"]}))
+            "sender_name": sender, "message": text, "peer": peers["from"]}))
 
     def _handle_incoming_message(self, message):
         """On the skill's own bus thread: say it, and offer a reply."""
@@ -327,9 +373,10 @@ class Intercom(OVOSSkill):
             return None
         return [d for d in answer.data.get("devices") or [] if PEERS_NS in (d.get("offers") or [])]
 
-    def _send_peers(self, ids, text):
+    def _send_peers(self, ids, text, satellite=None):
         """Send through peers to these device ids; what ovos.peers.sent
-        said ({"delivered", "unreachable", "refused"}), or None."""
+        said ({"delivered", "unreachable", "refused"}), or None. `satellite`:
+        the name of the satellite it is from, when one asked (#13)."""
         send = uuid.uuid4().hex
         done = threading.Event()
         result = {}
@@ -340,7 +387,7 @@ class Intercom(OVOSSkill):
                 done.set()
         self.bus.on(PEERS_SENT, sent)
         try:
-            self.bus.emit(Message(PEERS_MESSAGE, {"text": text[:MAX_TEXT]},
+            self.bus.emit(Message(PEERS_MESSAGE, {"text": text[:MAX_TEXT], **({"satellite": satellite} if satellite else {})},
                                   {"peers_to": list(ids), "peers_send": send}))
             done.wait(SEND_WAIT)
         finally:
@@ -364,9 +411,23 @@ class Intercom(OVOSSkill):
         lan_names = list(on_lan) if everyone else match(target, on_lan)
         return peer_ids, lan_names
 
-    def _send(self, target_raw, text=None):
+    def _satellites_for(self, target, everyone, origin, taken):
+        """The satellites a spoken target means - never the one that asked,
+        and never one a peers device or the LAN of the same name reaches."""
+        sats = {p: s for p, s in getattr(self, "_satellites", {}).items() if p != origin}
+        if everyone:
+            found = list(sats)
+        else:
+            names = {}
+            for p, s in sats.items():
+                names.setdefault(normalize_name(s["name"]), []).append(p)
+            found = [p for n in match(target, names) for p in names[n]]
+        return [p for p in found if normalize_name(sats[p]["name"]) not in taken]
+
+    def _send(self, target_raw, text=None, origin=None):
         """Send `text` to the device(s) a spoken target means, asking for
-        the text first when the sentence didn't include it."""
+        the text first when the sentence didn't include it. `origin`: the
+        satellite that asked (#13) - the message is then from it."""
         target = normalize_name(target_raw)
         if target is None:
             self.speak_dialog("target_not_understood")
@@ -377,16 +438,19 @@ class Intercom(OVOSSkill):
         lan = lan_module() if getattr(self, "lan", None) is not None else None
         on_lan = lan.scan() if lan else {}
         peer_ids, lan_names = self._who(target, devices, on_lan, everyone)
+        taken = {normalize_name(d.get("name")) for d in devices or [] if d["id"] in peer_ids} | set(lan_names)
+        sat_peers = self._satellites_for(target, everyone, origin, taken)
+        sender = (self._satellites.get(origin) or {}).get("name") if origin else None
 
-        if not peer_ids and not lan_names:
-            if devices is None and lan is None:
+        if not peer_ids and not lan_names and not sat_peers:
+            if devices is None and lan is None and not getattr(self, "_satellites", {}):
                 self.speak_dialog("no_way_to_send")
             elif everyone:
                 self.speak_dialog("no_devices")
             else:
                 self.speak_dialog("target_not_found", {"target": target_raw})
             return
-        if lan_names and not peer_ids and not self._own_name():
+        if lan_names and not peer_ids and not sat_peers and not (sender or self._own_name()):
             self.speak_dialog("own_name_not_set")
             return
 
@@ -398,18 +462,25 @@ class Intercom(OVOSSkill):
 
         delivered, failed, refused, statuses = [], [], [], []
         if peer_ids:
-            result = self._send_peers(peer_ids, text) or {
+            result = self._send_peers(peer_ids, text, **({"satellite": sender} if sender else {})) or {
                 "unreachable": [{"id": i, "name": i} for i in peer_ids]}
             delivered += result.get("delivered") or []
             refused += result.get("refused") or []
             failed += result.get("unreachable") or []
+            if origin:                          # their answer goes back to the satellite
+                for d in result.get("delivered") or []:
+                    self._asked_from[d["id"]] = (origin, time.monotonic())
+        for peer in sat_peers:                  # said on the satellite (HiveMind)
+            self._say_on_satellite(peer, sender or self._own_name() or "", text)
+            delivered.append({"id": peer, "name": self._satellites[peer]["name"]})
         got = {d["id"] for d in delivered + refused} | {normalize_name(d.get("name")) for d in delivered + refused}
         code = normalize_code(self.settings.get("intercom_code")) or ""
         for name in lan_names:
             info = on_lan[name]
             if info.get("peer") in got or name in got:
                 continue                        # reached through peers already: never twice
-            status = lan.send_message(info["ip"], info["port"], self._own_name() or "", code, text, self.lan.port)
+            status = lan.send_message(info["ip"], info["port"], sender or self._own_name() or "", code, text,
+                                      self.lan.port)
             statuses.append(status)
             entry = {"id": info.get("peer") or name, "name": name}
             (delivered if status == lan.STATUS_OK else failed).append(entry)
@@ -480,20 +551,20 @@ class Intercom(OVOSSkill):
     @intent_handler("send_message.intent")
     def handle_send_message(self, message):
         target_raw, text = self._split_target_and_text(message.data.get("target"))
-        self._send(target_raw, text)
+        self._send(target_raw, text, origin=self._satellite_of(message))
 
     @intent_handler("send_message_with_text.intent")
     def handle_send_message_with_text(self, message):
         target_raw, text = self._split_target_and_text(message.data.get("target"))
         text = (message.data.get("message") or "").strip() or text
-        self._send(target_raw, text)
+        self._send(target_raw, text, origin=self._satellite_of(message))
 
     @intent_handler("say_in.intent")
     def handle_say_in(self, message):
         """"say it in the kitchen" - asks what to say."""
-        self._send(message.data.get("target"))
+        self._send(message.data.get("target"), origin=self._satellite_of(message))
 
     @intent_handler("say_everywhere.intent")
     def handle_say_everywhere(self, message):
         """"say it on all devices" - asks what to say."""
-        self._send(ALL)
+        self._send(ALL, origin=self._satellite_of(message))
