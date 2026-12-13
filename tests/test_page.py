@@ -45,7 +45,7 @@ def test_the_page():
 @pytest.mark.parametrize("lang", LANGS)
 def test_every_word_of_the_page_in_every_language(lang):
     words = json.loads((ROOT / "locale" / lang / "controlpanel.json").read_text(encoding="utf-8"))
-    english = json.loads((ROOT / "locale" / "en-us" / "controlpanel.json").read_text(encoding="utf-8"))
+    english = json.loads((ROOT / "locale" / "en-US" / "controlpanel.json").read_text(encoding="utf-8"))
     assert set(words) == set(english), lang
     needed = _labels(PAGE) | {"intercom.err.test"}
     for page_text in [PAGE["blocks"][1]["rows"][0]["value"], PAGE["blocks"][1]["rows"][1]["value"],
