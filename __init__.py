@@ -41,6 +41,7 @@ from ovos_workshop.decorators import intent_handler
 from ovos_workshop.skills import OVOSSkill
 
 from .common import INCOMING_MESSAGE_BUS_EVENT, match, normalize_code, normalize_name
+from . import screen
 
 #: the addressed offer peers carries (its SPEC.md 2.4) - text only
 PEERS_NS = "ovos.intercom"
@@ -139,6 +140,42 @@ class Intercom(OVOSSkill):
                 self._advertise()
 
     # -----------------------------------------------------------
+    # On a screen (#8)
+    # -----------------------------------------------------------
+    def _line(self, name, data=None):
+        """The first line of locale/<lang>/<name>.dialog, filled in - for the screen."""
+        path = self._locale_file(f"{name}.dialog")
+        if path is None:
+            return ""
+        line = next((l.strip() for l in path.read_text(encoding="utf-8").splitlines()
+                     if l.strip() and not l.startswith("#")), "")
+        try:
+            line = line.format(**(data or {}))
+        except (KeyError, IndexError, ValueError):
+            pass
+        return line[:1].upper() + line[1:]
+
+    def _show(self, image):
+        """A card on the screen for a while, where there is one."""
+        try:
+            gui = self.gui
+            gui["image"] = image
+            gui["title"] = ""
+            gui["caption"] = ""
+            gui["fill"] = "PreserveAspectFit"
+            gui["background_color"] = screen.BG
+            gui.show_page("SYSTEM_ImageFrame", override_idle=screen.SCREEN_SECONDS)
+        except Exception as e:  # no GUI here: heard only
+            self.log.debug(f"intercom: nothing shown: {e}")
+
+    def _chime(self):
+        """A short chime before a message is said."""
+        try:
+            self.play_audio(screen.chime(), instant=True)
+        except Exception as e:
+            self.log.debug(f"intercom: no chime: {e}")
+
+    # -----------------------------------------------------------
     # Receiving
     # -----------------------------------------------------------
     def _handle_ping(self, message):
@@ -171,10 +208,15 @@ class Intercom(OVOSSkill):
         sender_ip = message.data.get("sender_ip")
         reply_port = message.data.get("reply_port")
 
+        can_reply = bool(peer or (sender_ip and reply_port))
+        title = self._line("message_from", {"sender": sender_name})
+        self._chime()
+        self._show(screen.card(title, text, hint=self._line("screen_reply_hint") if can_reply else "",
+                               ringing=True))
         self.speak_dialog("message_from", {"sender": sender_name})
         self.speak(text)
 
-        if not peer and not (sender_ip and reply_port):
+        if not can_reply:
             return  # no way to send a reply even if they wanted to
 
         if self.ask_yesno("want_to_reply") != "yes":
@@ -194,6 +236,8 @@ class Intercom(OVOSSkill):
                 sender_ip, reply_port, self._own_name() or "",
                 normalize_code(self.settings.get("intercom_code")) or "",
                 reply_text, self.lan.port) == lan.STATUS_OK
+        self._show(screen.card(title, text, reply=reply_text, state=ok,
+                               hint=self._line("reply_sent" if ok else "reply_failed")))
         self.speak_dialog("reply_sent" if ok else "reply_failed")
 
     # -----------------------------------------------------------
@@ -374,19 +418,25 @@ class Intercom(OVOSSkill):
         failed = [d for d in failed if d["id"] not in reached and normalize_name(d["name"]) not in reached]
 
         if delivered and not failed and not refused:
-            self.speak_dialog("message_sent")
+            key, data = "message_sent", {}
         elif delivered:
-            self.speak_dialog("message_sent_some", {"missing": ", ".join(d["name"] for d in failed + refused)})
+            key, data = "message_sent_some", {"missing": ", ".join(d["name"] for d in failed + refused)}
         elif everyone:
-            self.speak_dialog("not_delivered_any")
+            key, data = "not_delivered_any", {}
         elif refused:
-            self.speak_dialog("target_refused", {"target": target_raw})
+            key, data = "target_refused", {"target": target_raw}
         elif lan and statuses and all(s == lan.STATUS_WRONG_CODE for s in statuses):
-            self.speak_dialog("target_code_mismatch", {"target": target_raw})
+            key, data = "target_code_mismatch", {"target": target_raw}
         elif lan and statuses and all(s == lan.STATUS_NO_CODE_SET for s in statuses):
-            self.speak_dialog("target_no_code_set", {"target": target_raw})
+            key, data = "target_no_code_set", {"target": target_raw}
         else:
-            self.speak_dialog("target_unreachable", {"target": target_raw})
+            key, data = "target_unreachable", {"target": target_raw}
+        # on the sending device: a small card that says whether it arrived (#8)
+        self._show(screen.card(self._line(key, data), text, state=bool(delivered)))
+        if data:
+            self.speak_dialog(key, data)
+        else:
+            self.speak_dialog(key)
 
     # -----------------------------------------------------------
     # The control panel page
