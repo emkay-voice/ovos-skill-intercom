@@ -1,0 +1,50 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.intercom.message:
+    when: send through peers to these device ids; what ovos.peers.sent said ({"delivered", "unreachable", "refused"}),
+      or None
+    data: '{text}'
+  ovos.intercom.message.received:
+    when: A message another device sent through peers
+    data: '{message, peer, reply_port, sender_ip, sender_name}'
+  ovos.intercom.message.response:
+    when: answers ovos.intercom.message
+    data: '{error, ok}'
+  ovos.intercom.ping.response:
+    when: answers ovos.intercom.ping
+    data: '{ok, receive}'
+  ovos.intercom.status.response:
+    when: answers ovos.intercom.status
+  ovos.intercom.test.response:
+    when: answers ovos.intercom.test
+  ovos.peers.get:
+    when: at start – learns this device's id and name in the house
+  ovos.peers.probe:
+    when: at start – tells peers the intercom runs here, so it offers ovos.intercom
+  speak:
+    when: 'say a message on a satellite: a speak for its voice only, never a sentence its listener heard – the boundary
+      holds over HiveMind too'
+    data: '{expect_response, utterance}'
+listens:
+  hive.client.connect:
+    does: a HiveMind satellite connected – it can be sent messages
+  hive.client.disconnect:
+    does: a HiveMind satellite disconnected
+  ovos.intercom.message:
+    does: A message another device sent through peers
+  ovos.intercom.message.received:
+    does: 'on the skill''s own bus thread: say it, and offer a reply'
+  ovos.intercom.ping:
+    does: answers peers' probe – the intercom is here, and whether it takes messages
+  ovos.intercom.status:
+    does: answers with the devices it can send to
+  ovos.intercom.test:
+    does: A test message to one device of the page's list
+  ovos.peers.changed:
+    does: follows the devices in the house
+  ovos.peers.get.response:
+    does: 'the answer: the devices peers knows, and what they offer'
+  ovos.peers.sent:
+    does: 'peers'' answer: who a message reached, who was away, who refused it'
