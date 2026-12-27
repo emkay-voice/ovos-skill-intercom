@@ -154,6 +154,28 @@ the house (`controlpanel.json`, in all 14 languages):
 
 Who may send to whom is set on the house's page (peers), so it is in one place.
 
+## Without the control panel
+
+The settings are in `~/.config/mycroft/skills/ovos-skill-intercom.emkay-voice/settings.json`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `receive` | `true` | Take messages. Turn it off on a device with no speaker |
+| `intercom_name` | `""` | What the other devices on the local network call this one. `""`: its name in the house |
+| `intercom_code` | `""` | The household code, the same on every device. Only for the local network without a house; `""` sends through the house only |
+
+For example, a device in the kitchen, on a network without a house:
+
+```json
+{
+  "intercom_name": "kitchen",
+  "intercom_code": "YOUR-CODE"
+}
+```
+
+OpenVoiceOS makes the file the first time the skill runs: add your lines inside its `{ }` and keep
+the rest. Changes work at once.
+
 ## Known limitations
 
 - **The LAN way is a WiFi-password-equivalent, not HiveMind-grade.** No
